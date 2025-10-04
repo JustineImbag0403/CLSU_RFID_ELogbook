@@ -1,0 +1,411 @@
+/* General Body and Container Styles */
+body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* Modern, clean font */
+    background-color: #f0f2f5; /* Lighter, softer background */
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Ensures padding and border are included in the element's total width and height */
+    transition: padding-left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smooth transition for main content area when sidebar collapses */
+}
+
+/* Card Styles */
+.card {
+    background-color: #ffffff;
+    border-radius: 8px; /* Slightly more rounded corners */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Softer, more pronounced shadow */
+    margin-bottom: 1.5rem; /* Increased margin for better spacing */
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; /* Smooth hover effect */
+    border: none; /* Remove default border if any */
+}
+
+.card:hover {
+    transform: translateY(-3px); /* Subtle lift on hover */
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); /* Enhanced shadow on hover */
+}
+
+/* Table Styles */
+table {
+    width: 100%; /* Ensure table takes full width of its container */
+    border-collapse: collapse; /* Collapse borders for a cleaner look */
+    font-size: 0.9rem;
+    color: #333; /* Darker text for readability */
+}
+
+table th,
+table td {
+    padding: 12px 15px; /* More padding for better spacing */
+    border-bottom: 1px solid #e0e0e0; /* Lighter border color */
+    text-align: left;
+}
+
+table th {
+    background-color: #f8f9fa; /* Light background for headers */
+    font-weight: 600; /* Slightly bolder headers */
+    color: #555;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    height: 100vh;
+    background: linear-gradient(
+        to bottom,
+        #2c3e50,
+        #34495e
+    ); /* Gradient background for depth */
+    color: #fff;
+    padding-top: 1.5rem; /* Increased padding */
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smoother, more sophisticated transition */
+    z-index: 1040;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2); /* Shadow for separation */
+    overflow-y: auto; /* Enable scrolling for long content */
+}
+
+/* New: Sidebar collapsed state */
+.sidebar.collapsed {
+    width: 70px; /* Reduced width when collapsed */
+}
+
+/* Adjust links/text inside collapsed sidebar */
+.sidebar.collapsed .sidebar-text {
+    opacity: 0; /* Hide text */
+    width: 0; /* Collapse width */
+    overflow: hidden; /* Prevent text from spilling */
+    transition: opacity 0.3s ease, width 0.3s ease;
+}
+
+.sidebar.collapsed .sidebar-menu-item {
+    justify-content: center; /* Center icons when text is hidden */
+    padding: 0.9rem 0; /* Adjust padding for centered icons */
+}
+
+.sidebar.collapsed .logo-placeholder {
+    padding: 0.5rem 0; /* Smaller padding for collapsed logo */
+}
+
+.sidebar.collapsed .logo-img {
+    width: 45px; /* Smaller logo in collapsed state */
+    height: 45px;
+}
+
+/* Hide specific elements when sidebar is collapsed if needed */
+.sidebar.collapsed .sidebar-hide-on-collapse {
+    display: none;
+}
+
+.sidebar a {
+    color: #ecf0f1; /* Lighter white for better contrast on dark background */
+    display: flex; /* Use flexbox for icon and text alignment */
+    align-items: center;
+    padding: 0.9rem 1.2rem; /* Increased padding */
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease, padding 0.3s ease; /* Added padding transition */
+    border-left: 4px solid transparent; /* Subtle border for active state */
+}
+
+.sidebar a:hover {
+    background-color: #3f5872; /* Slightly different hover color */
+    color: #ffffff;
+    border-left-color: #4caf50; /* Highlight on hover */
+}
+
+/* Example for an active sidebar link */
+.sidebar a.active {
+    background-color: #3f5872;
+    border-left-color: #4caf50;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* Header Bar Styles */
+.header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem; /* Increased horizontal padding */
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0; /* Lighter border */
+    margin-bottom: 1.5rem; /* Increased margin */
+    position: sticky; /* Sticky header */
+    top: 0;
+    z-index: 1000; /* Ensure it's above other content but below sidebar */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); /* Subtle shadow */
+    transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+        width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smooth transition for header when sidebar collapses */
+}
+
+/* New: Adjust main content area when sidebar is collapsed */
+body.sidebar-collapsed-main {
+    padding-left: 70px; /* Adjust content for collapsed sidebar width */
+}
+
+body.sidebar-collapsed-main .header-bar {
+    left: 70px; /* Move header with collapsed sidebar */
+    width: calc(100% - 70px); /* Adjust header width */
+}
+
+.header-title {
+    font-size: 1.8rem; /* Slightly larger title */
+    font-weight: 700; /* Bolder font weight */
+    color: #333;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem; /* Increased gap */
+}
+
+.profile-pic {
+    width: 45px; /* Slightly larger profile picture */
+    height: 45px;
+    border-radius: 50%;
+    background-color: #ccc;
+    border: 2px solid #4caf50; /* Add a subtle border */
+    object-fit: cover; /* Ensure image covers the area */
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+}
+
+.profile-pic:hover {
+    transform: scale(1.05); /* Grow on hover */
+}
+
+/* Logo Placeholder Styles */
+.logo-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem 0; /* Increased padding */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Subtle separator */
+    margin-bottom: 1rem;
+}
+
+.logo-img {
+    width: 90px; /* Slightly larger logo */
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3); /* Add shadow to logo */
+}
+
+/* Logout Button in Sidebar */
+.sidebar a.logout {
+    color: #ffffff;
+    background-color: #e74c3c; /* Red background for logout */
+    padding: 0.8rem 1rem;
+    margin-top: auto; /* Push to the bottom of the sidebar */
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1); /* Separator from other links */
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.sidebar a.logout:hover {
+    background-color: #c0392b; /* Darker red on hover */
+    color: #ffffff; /* Keep white text */
+}
+
+/* Notification Dropdown */
+.notification-dropdown {
+    position: absolute;
+    top: 55px; /* Adjust position relative to profile pic */
+    right: 0;
+    width: 300px; /* Wider dropdown */
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); /* More prominent shadow */
+    display: none;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    padding: 10px 0; /* Add internal padding */
+}
+
+.notification-dropdown.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.notification-dropdown ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.notification-dropdown ul li {
+    padding: 10px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.notification-dropdown ul li:last-child {
+    border-bottom: none;
+}
+
+.notification-dropdown ul li:hover {
+    background-color: #f8f9fa;
+    cursor: pointer;
+}
+
+/* Search Bar */
+.search-bar {
+    display: none; /* Controlled by JS for display */
+    width: 0; /* Start with 0 width */
+    opacity: 0;
+    transition: width 0.5s ease, opacity 0.5s ease; /* Smooth animation for width and opacity */
+    margin-left: auto; /* Push to the right */
+}
+
+.search-bar.show {
+    display: block;
+    width: 250px;
+    opacity: 1;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 20px; /* Rounded search bar */
+    font-size: 0.9rem;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08); /* Inner shadow */
+}
+
+.search-bar::placeholder {
+    color: #888;
+}
+
+/* Sidebar Toggle Button (for mobile and desktop hide) */
+.sidebar-toggle-btn {
+    /* This button will now also be used for desktop hide/show */
+    font-size: 1.8rem;
+    color: #555;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.2s ease, transform 0.3s ease; /* Added transform for rotation */
+}
+
+/* Rotate the toggle button when sidebar is collapsed */
+body.sidebar-collapsed-main .sidebar-toggle-btn {
+    transform: rotate(180deg); /* Rotate icon to indicate expansion */
+}
+
+/* --- Media Queries --- */
+
+/* Tablet and smaller desktops */
+@media (max-width: 991px) {
+    .sidebar {
+        position: fixed; /* Use fixed for better consistency on mobile */
+        top: 0;
+        left: -250px; /* Hide off-screen */
+        z-index: 1050;
+        box-shadow: 4px 0 12px rgba(0, 0, 0, 0.25); /* Stronger shadow when open */
+    }
+
+    .sidebar.show {
+        left: 0; /* Slide in */
+    }
+
+    /* Reset collapsed state for mobile to allow full sidebar slide */
+    .sidebar.collapsed {
+        width: 250px; /* Full width for mobile even if "collapsed" class is present */
+        left: -250px; /* Ensure it stays off-screen until `show` is applied */
+    }
+
+    .sidebar.collapsed .sidebar-text,
+    .sidebar.collapsed .sidebar-hide-on-collapse {
+        opacity: 1;
+        width: auto;
+        display: block;
+    }
+
+    .sidebar.collapsed .sidebar-menu-item {
+        justify-content: flex-start;
+        padding: 0.9rem 1.2rem;
+    }
+
+    .sidebar.collapsed .logo-placeholder {
+        padding: 1.5rem 0;
+    }
+
+    .sidebar.collapsed .logo-img {
+        width: 90px;
+        height: 90px;
+    }
+
+    /* Main content area adjustment for mobile overlay sidebar */
+    body.sidebar-collapsed-main,
+    body.sidebar-collapsed-main .header-bar {
+        padding-left: 0; /* No padding shift on mobile, sidebar overlays */
+        left: 0;
+        width: 100%;
+    }
+
+    .header-bar {
+        flex-direction: row; /* Keep elements in a row, but adjust spacing */
+        flex-wrap: wrap; /* Allow wrapping if needed */
+        justify-content: space-between; /* Space out items */
+        padding: 1rem; /* Adjust padding */
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+        margin-right: auto; /* Push title to the left */
+    }
+
+    .header-actions {
+        margin-top: 0; /* Remove top margin */
+        width: auto; /* Auto width */
+        gap: 1rem; /* Adjust gap */
+    }
+
+    .sidebar-toggle-btn {
+        display: block; /* Show the toggle button */
+        order: -1; /* Place it before other header items */
+        margin-right: 1rem; /* Add some space */
+        transform: none; /* No rotation for mobile toggle */
+    }
+
+    /* Adjust main content area when sidebar is open on smaller screens */
+    body.sidebar-open {
+        overflow: hidden; /* Prevent scrolling when sidebar is open */
+    }
+}
+
+/* Mobile devices */
+@media (max-width: 576px) {
+    .header-bar {
+        padding: 0.8rem; /* Smaller padding */
+    }
+
+    .header-title {
+        font-size: 1.2rem; /* Smaller title */
+    }
+
+    .search-bar.show {
+        width: 180px; /* Even narrower search bar */
+    }
+
+    .card {
+        margin-bottom: 1rem; /* Stack cards vertically, slightly reduced margin */
+    }
+
+    .sidebar {
+        width: 220px; /* Slightly narrower sidebar for smaller screens */
+    }
+
+    .sidebar a {
+        font-size: 0.9rem; /* Slightly smaller font in sidebar */
+        padding: 0.8rem 1rem;
+    }
+
+    .profile-pic {
+        width: 35px;
+        height: 35px;
+    }
+}

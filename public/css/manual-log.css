@@ -1,0 +1,325 @@
+/* --- CLSU Color Palette  --- */
+:root {
+    --clsu-dark-green: #004d00;
+    --clsu-medium-green: #28a745;
+    --clsu-gold: #ffc107;
+    --clsu-dark-text: #2c3e50;
+    --clsu-light-text: #e0e6eb;
+    --clsu-card-bg-transparent: rgba(255, 255, 255, 0.06);
+    --clsu-border-transparent: rgba(255, 255, 255, 0.1);
+    --clsu-overlay-dark: rgba(0, 0, 0, 0.8);
+    --clsu-shadow-soft: rgba(0, 0, 0, 0.5);
+    --clsu-focus-glow: rgba(40, 167, 69, 0.45);
+    --clsu-input-text: #34495e;
+    --clsu-placeholder-color: #a0a0a0;
+}
+
+/* --- Base Body Styling --- */
+body {
+    position: relative;
+    background-image: url("../images/clsu.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    width: 100%;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* --- Overlay and Blur Effect --- */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--clsu-overlay-dark);
+    backdrop-filter: blur(20px);
+    z-index: -1;
+    animation: overlayFadeIn 2s ease-out forwards;
+}
+
+@keyframes overlayFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* --- Main Container Styling --- */
+.container {
+    max-width: 650px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: scroll;
+    padding: 30px;
+    box-sizing: border-box;
+
+    /*Scrollbar*/
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+/* scrollbar styling for invisible scrollbar */
+.container::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+}
+
+.container h5 {
+    margin-top: 10px;
+    color: white;
+}
+
+.container h3 {
+    color: white;
+}
+
+/* --- Glass Card Styling --- */
+.glass-card {
+    background: var(--clsu-card-bg-transparent);
+    border: 1px solid var(--clsu-border-transparent);
+    border-radius: 25px;
+    padding: 45px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(35px);
+    -webkit-backdrop-filter: blur(35px);
+    box-shadow: 0 30px 80px var(--clsu-shadow-soft);
+    color: var(--clsu-light-text);
+    animation: fadeInScale 1.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+        box-shadow 0.5s ease-out;
+}
+
+/* Animation for card entrance */
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(80px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Card Hover Effect */
+.glass-card:hover {
+    transform: translateY(-10px) scale(1.008);
+    box-shadow: 0 40px 100px var(--clsu-shadow-soft);
+}
+
+/* --- Header & Text within Cards --- */
+.glass-card h4 {
+    color: var(--clsu-light-text);
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-shadow: 0 5px 15px rgba(0, 0, 0, 0.8);
+    font-size: 2.3rem;
+    margin-bottom: 25px;
+    line-height: 1.2;
+}
+
+.glass-card h5 {
+    color: var(--clsu-light-text);
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+    font-size: 1.7rem;
+    margin-bottom: 35px;
+}
+
+.form-label,
+h3 {
+    color: var(--clsu-light-text);
+    font-weight: 600;
+    font-size: 1.1rem;
+    opacity: 0.98;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    letter-spacing: 0.5px;
+}
+
+/* --- Form Controls (Inputs) --- */
+.form-control {
+    background: rgba(255, 255, 255, 0.995);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 15px;
+    padding: 16px 22px;
+    font-size: 18px;
+    color: var(--clsu-input-text);
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.12);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.form-control::placeholder {
+    color: var(--clsu-placeholder-color);
+    opacity: 0.8;
+}
+
+.form-control:focus {
+    background-color: #fff;
+    border-color: var(--clsu-medium-green);
+    box-shadow: 0 0 0 0.5rem var(--clsu-focus-glow),
+        inset 0 4px 8px rgba(0, 0, 0, 0.25);
+    outline: none;
+    transform: scale(1.005);
+}
+
+/* --- Buttons --- */
+.btn {
+    border-radius: 18px;
+    font-weight: 700;
+    padding: 16px 28px;
+    font-size: 1.25rem;
+    letter-spacing: 1.5px;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.btn-user {
+    width: 100%;
+    margin-bottom: 25px;
+    background: linear-gradient(
+        45deg,
+        var(--clsu-dark-green),
+        var(--clsu-medium-green)
+    );
+    color: var(--clsu-light-text);
+    border: none;
+    box-shadow: 0 15px 40px rgba(0, 77, 0, 0.7);
+}
+
+.btn-user:hover {
+    background: linear-gradient(
+        45deg,
+        var(--clsu-medium-green),
+        var(--clsu-gold)
+    );
+    transform: translateY(-8px) scale(1.015);
+    box-shadow: 0 20px 55px rgba(0, 77, 0, 0.85);
+    color: var(--clsu-dark-text);
+    letter-spacing: 1.8px;
+}
+
+/* --- List Group Items (e.g., for user details) --- */
+.list-group-item {
+    background-color: rgba(255, 255, 255, 0.99);
+    border: none;
+    border-radius: 15px;
+    margin-bottom: 12px;
+    padding: 20px 25px;
+    color: var(--clsu-input-text);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease-in-out;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.list-group-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+}
+
+.list-group-item strong {
+    color: var(--clsu-dark-text);
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.list-group-item small {
+    color: #777;
+    font-size: 0.95rem;
+    margin-top: 5px;
+}
+
+/* --- Responsive Adjustments --- */
+@media screen and (max-width: 768px) {
+    .glass-card {
+        padding: 35px;
+        border-radius: 20px;
+    }
+    .container {
+        padding: 20px;
+        max-width: calc(100% - 40px);
+    }
+    .glass-card h4 {
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    .glass-card h5 {
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+    }
+    .form-control {
+        font-size: 16px;
+        padding: 14px 20px;
+    }
+    .btn {
+        font-size: 1.1rem;
+        padding: 14px 22px;
+    }
+    .list-group-item {
+        padding: 16px 20px;
+    }
+    .list-group-item strong,
+    .list-group-item small {
+        font-size: 1rem;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .glass-card {
+        padding: 25px;
+        border-radius: 15px;
+    }
+    .container {
+        padding: 15px;
+        max-width: calc(100% - 30px);
+    }
+    .glass-card h4 {
+        font-size: 1.7rem;
+        margin-bottom: 15px;
+    }
+    .glass-card h5 {
+        font-size: 1.3rem;
+        margin-bottom: 25px;
+    }
+    .form-label,
+    h3 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+    .form-control {
+        font-size: 15px;
+        padding: 12px 18px;
+    }
+    .btn {
+        font-size: 1rem;
+        padding: 12px 18px;
+        letter-spacing: 1px;
+    }
+    .list-group-item {
+        padding: 14px 18px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .list-group-item small {
+        margin-top: 3px;
+    }
+}
