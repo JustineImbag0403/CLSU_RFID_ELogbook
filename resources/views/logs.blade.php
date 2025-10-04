@@ -17,6 +17,17 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 </head>
 <body>
+    <div id="loading-overlay">
+        <div class="clsu-loader-container">
+            <img src="{{ asset('images/clsu.png') }}" alt="CLSU Logo" class="clsu-loader-logo">
+            <div class="loader-dots">
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+            </div>
+        </div>
+    </div>
+
     <div class="dashboard-layout">
         <nav class="sidebar" id="sidebar">
             <div class="logo-placeholder">
@@ -26,7 +37,10 @@
                 <a href="{{ url('dashboard') }}" class="sidebar-menu-item"><i class="fas fa-tachometer-alt me-2"></i><span class="sidebar-text">Dashboard</span></a>
                 <a href="{{ route('logs') }}" class="sidebar-menu-item active"><i class="fas fa-list me-2"></i><span class="sidebar-text">Logs and Reports</span></a>
                 <a href="{{ url('registered-users') }}" class="sidebar-menu-item active" data-tooltip="Registered Users"><i class="fas fa-users me-2"></i><span class="sidebar-text">Registered Users</span></a>
-                <a href="{{ route('login') }}" class="logout sidebar-menu-item" data-tooltip="Logout"><i class="fas fa-sign-out-alt me-2"></i><span class="sidebar-text">Logout</span></a>
+                <a href="{{ route('login') }}" class="logout sidebar-menu-item" id="logoutBtn" data-tooltip="Logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>
+                    <span class="sidebar-text">Logout</span>
+                </a>
             </div>
         </nav>
 
