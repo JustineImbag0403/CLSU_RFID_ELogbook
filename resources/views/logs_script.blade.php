@@ -1,8 +1,18 @@
 <script>
+    
     // Receive logs from PHP (Laravel Blade syntax) - Initial data to prevent empty state before first API fetch
     // This will be overwritten by the first fetchLatestLogs() call.
     let allLogs = @json($logs);
+        // Show/Hide Loader Functions
+        function showLoader() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('visible');
+        }
 
+        function hideLoader() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.remove('visible');
+        }
     // Global variables
     let filteredLogsCache = [...allLogs];
     let currentPage = 1;
@@ -100,80 +110,87 @@
      * Updates the filteredLogsCache and re-renders the table and charts.
      */
     function filterLogs() {
-        const facility = document.getElementById('facilityFilter').value;
-        const course = document.getElementById('courseFilter').value;
-        const department = document.getElementById('departmentFilter').value.toLowerCase(); // Get value from input
-        const purpose = document.getElementById('purposeFilter').value.toLowerCase();
-        const timeIn = document.getElementById('timeInFilter').value;
-        const timeOut = document.getElementById('timeOutFilter').value;
-        const startDate = document.getElementById("startDate").value;
-        const endDate = document.getElementById("endDate").value;
-        const searchKeyword = document.getElementById('searchInput').value.toLowerCase();
+        showLoader(); // Show loader at the start of filtering
+        
+        // Use a slight delay to allow the loader to appear for a better user experience
+        setTimeout(() => {
+            const facility = document.getElementById('facilityFilter').value;
+            const course = document.getElementById('courseFilter').value;
+            const department = document.getElementById('departmentFilter').value.toLowerCase(); // Get value from input
+            const purpose = document.getElementById('purposeFilter').value.toLowerCase();
+            const timeIn = document.getElementById('timeInFilter').value;
+            const timeOut = document.getElementById('timeOutFilter').value;
+            const startDate = document.getElementById("startDate").value;
+            const endDate = document.getElementById("endDate").value;
+            const searchKeyword = document.getElementById('searchInput').value.toLowerCase();
 
 
-        filteredLogsCache = allLogs.filter(log => {
-            const logDate = log.date ? new Date(log.date + 'T00:00:00') : null; // Ensure date parsing without time zone issues
+            filteredLogsCache = allLogs.filter(log => {
+                const logDate = log.date ? new Date(log.date + 'T00:00:00') : null; // Ensure date parsing without time zone issues
 
-            const facilityMatch = (facility === '' || log.facility === facility);
+                const facilityMatch = (facility === '' || log.facility === facility);
 
-            // Department/Institution match for both typed and selected values
-            const departmentMatch = (department === '' || (log.department && log.department.toLowerCase().includes(department)) || (log.institution && log.institution.toLowerCase().includes(department)));
+                // Department/Institution match for both typed and selected values
+                const departmentMatch = (department === '' || (log.department && log.department.toLowerCase().includes(department)) || (log.institution && log.institution.toLowerCase().includes(department)));
 
-            const courseMatch = (course === '' || log.course === course);
-            const purposeMatch = (purpose === '' || (log.purpose && log.purpose.toLowerCase().includes(purpose)));
+                const courseMatch = (course === '' || log.course === course);
+                const purposeMatch = (purpose === '' || (log.purpose && log.purpose.toLowerCase().includes(purpose)));
 
-            let timeInMatch = true;
-            if (timeIn && log.time) {
-                try {
-                    const logTimeIn = new Date(`2000-01-01 ${log.time}`);
-                    const filterTimeIn = new Date(`2000-01-01 ${timeIn}`);
-                    timeInMatch = logTimeIn.getTime() >= filterTimeIn.getTime();
-                } catch (e) {
-                    console.warn("Error parsing log.time for timeInFilter:", log.time, e);
-                    timeInMatch = false; // Exclude if time format is invalid
+                let timeInMatch = true;
+                if (timeIn && log.time) {
+                    try {
+                        const logTimeIn = new Date(`2000-01-01 ${log.time}`);
+                        const filterTimeIn = new Date(`2000-01-01 ${timeIn}`);
+                        timeInMatch = logTimeIn.getTime() >= filterTimeIn.getTime();
+                    } catch (e) {
+                        console.warn("Error parsing log.time for timeInFilter:", log.time, e);
+                        timeInMatch = false; // Exclude if time format is invalid
+                    }
                 }
-            }
 
-            let timeOutMatch = true;
-            if (timeOut && log.time_out) {
-                try {
-                    const logTimeOut = new Date(`2000-01-01 ${log.time_out}`);
-                    const filterTimeOut = new Date(`2000-01-01 ${timeOut}`);
-                    timeOutMatch = logTimeOut.getTime() <= filterTimeOut.getTime();
-                } catch (e) {
-                    console.warn("Error parsing log.time_out for timeOutFilter:", log.time_out, e);
-                    timeOutMatch = false; // Exclude if time format is invalid
+                let timeOutMatch = true;
+                if (timeOut && log.time_out) {
+                    try {
+                        const logTimeOut = new Date(`2000-01-01 ${log.time_out}`);
+                        const filterTimeOut = new Date(`2000-01-01 ${timeOut}`);
+                        timeOutMatch = logTimeOut.getTime() <= filterTimeOut.getTime();
+                    } catch (e) {
+                        console.warn("Error parsing log.time_out for timeOutFilter:", log.time_out, e);
+                        timeOutMatch = false; // Exclude if time format is invalid
+                    }
                 }
-            }
 
-            let dateMatch = true;
-            if (logDate) {
-                const start = startDate ? new Date(startDate + 'T00:00:00') : null;
-                const end = endDate ? new Date(endDate + 'T00:00:00') : null;
+                let dateMatch = true;
+                if (logDate) {
+                    const start = startDate ? new Date(startDate + 'T00:00:00') : null;
+                    const end = endDate ? new Date(endDate + 'T00:00:00') : null;
 
-                if (start && end) {
-                    dateMatch = logDate >= start && logDate <= end;
-                } else if (start) {
-                    dateMatch = logDate >= start;
-                } else if (end) {
-                    dateMatch = logDate <= end;
+                    if (start && end) {
+                        dateMatch = logDate >= start && logDate <= end;
+                    } else if (start) {
+                        dateMatch = logDate >= start;
+                    } else if (end) {
+                        dateMatch = logDate <= end;
+                    }
                 }
-            }
 
-            // General search input filter
-            const generalSearchMatch = Object.values(log).some(value =>
-                String(value).toLowerCase().includes(searchKeyword)
-            );
+                // General search input filter
+                const generalSearchMatch = Object.values(log).some(value =>
+                    String(value).toLowerCase().includes(searchKeyword)
+                );
 
 
-            return facilityMatch && courseMatch && departmentMatch && purposeMatch && timeInMatch && timeOutMatch && dateMatch && generalSearchMatch;
-        });
+                return facilityMatch && courseMatch && departmentMatch && purposeMatch && timeInMatch && timeOutMatch && dateMatch && generalSearchMatch;
+            });
 
-        currentPage = 1; // Reset to first page on filter
-        displayLogs();
-        updatePaginationButtons();
-        updatePaginationInfo();
-        updateCharts();
+            currentPage = 1; // Reset to first page on filter
+            displayLogs();
+            updatePaginationButtons();
+            updatePaginationInfo();
+            updateCharts();
+
+            hideLoader(); // Hide loader after all rendering is complete
+        }, 300); // 300ms delay to ensure loader is visible
     }
 
     /**
@@ -610,6 +627,8 @@
         } catch (error) {
             console.error('Error fetching latest logs:', error);
             // Optionally, show a user-friendly message or log to a server
+        } finally {
+            hideLoader(); // Ensure loader is hidden after fetch, regardless of success or failure
         }
     }
 
@@ -630,671 +649,683 @@
             alert('No data to download based on current filters and date range!');
             return;
         }
-
-        if (format === 'excel') {
-            const wsData = [
-                ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'],
-                ...filteredLogsCache.map((log, i) => [
-                    i + 1,
-                    log.uid,
-                    log.username,
-                    log.course,
-                    log.department,
-                    log.time,
-                    log.time_out,
-                    log.date,
-                    log.purpose,
-                    log.facility
-                ])
-            ];
-            const ws = XLSX.utils.aoa_to_sheet(wsData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Logs');
-            XLSX.writeFile(wb, 'Facility_Utilization_Report.xlsx');
-        } else if (format === 'pdf') {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                alert("jsPDF is not loaded properly.");
-                return;
-            }
-
-            const {
-                jsPDF
-            } = window.jspdf;
-            const doc = new jsPDF('l', 'pt', 'legal'); // landscape, points, legal size
-
-            const margin = 40;
-            const pageWidth = doc.internal.pageSize.getWidth();
-            const pageHeight = doc.internal.pageSize.getHeight();
-            let y = margin;
-
-            // Header with logo and text (Using asset() helper for correct URL)
-            const logoWidth = 60;
-            const logoHeight = 60;
-            const spacing = 10;
-            const centerX = pageWidth / 2;
-            const startX = centerX - (logoWidth + spacing + 320) / 2; // Adjusted for text width
-
-            // CORRECTED: Ensure the asset path is correct from the public directory root
-            const logoUrl = "{{ asset('images/clsu.png') }}";
-
+        
+        showLoader(); // Show loader before starting the download process
+        
+        // Wrap the download logic in a setTimeout to allow the loader to render
+        setTimeout(() => {
             try {
-                doc.addImage(logoUrl, 'PNG', startX, y, logoWidth, logoHeight);
-            } catch (e) {
-                console.error("Failed to add CLSU Logo to PDF from URL:", e);
-            }
-
-            // Header Text
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(11);
-            doc.text("Republic of the Philippines", centerX, y + 10, {
-                align: "center"
-            });
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(14);
-            doc.text("CENTRAL LUZON STATE UNIVERSITY", centerX, y + 26, {
-                align: "center"
-            });
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(11);
-            doc.text("Science City of Muñoz, Nueva Ecija", centerX, y + 40, {
-                align: "center"
-            });
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(12);
-            doc.text("COLLEGE OF ENGINEERING", centerX, y + 66, {
-                align: "center"
-            });
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(11);
-            doc.text("Department of Information Technology", centerX, y + 80, {
-                align: "center"
-            });
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(13);
-            doc.text("FACILITY UTILIZATION REPORT", centerX, y + 110, {
-                align: "center"
-            });
-
-            y += 140;
-
-            // REPORT SUMMARY
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(12);
-            doc.text("REPORT SUMMARY", margin, y);
-
-            // Date Made: (Right Aligned, First in the Date Area)
-            const currentDate = new Date();
-            const options = {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                timeZone: 'Asia/Manila'
-            };
-            const formattedCurrentDate = currentDate.toLocaleDateString('en-US', options);
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(11);
-            const labelDateMade = "Date Made:";
-            const dateMadeText = `${formattedCurrentDate}`;
-            const dateMadeFullText = `${labelDateMade} ${dateMadeText}`;
-            const dateMadeFullWidth = doc.getTextWidth(dateMadeFullText);
-            const xStartMade = pageWidth - margin - dateMadeFullWidth;
-
-            doc.text(labelDateMade, xStartMade, y + 18, {
-                align: 'left'
-            });
-            doc.setFont("helvetica", "normal");
-            doc.text(dateMadeText, xStartMade + doc.getTextWidth(labelDateMade) + 5, y + 18, {
-                align: 'left'
-            });
-
-            let currentYForDateRange = y + 18;
-            if (startDate && endDate) {
-                currentYForDateRange += 18;
-                const labelDateRange = "Date Range:";
-
-                const startFormattedDate = new Date(startDate).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                });
-                const endFormattedDate = new Date(endDate).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                });
-
-                const dateRangeText = ` ${startFormattedDate} - ${endFormattedDate}`;
-                const dateRangeFullText = `${labelDateRange}${dateRangeText}`;
-                const dateRangeFullWidth = doc.getTextWidth(dateRangeFullText);
-                const xStartRange = pageWidth - margin - dateRangeFullWidth;
-
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(11);
-                doc.text(labelDateRange, xStartRange, currentYForDateRange, {
-                    align: 'left'
-                });
-                doc.setFont("helvetica", "normal");
-                doc.text(dateRangeText, xStartRange + doc.getTextWidth(labelDateRange) + 5, currentYForDateRange, {
-                    align: 'left'
-                });
-            }
-
-            y = currentYForDateRange - 13;
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(11);
-            doc.text(`Total Records: ${filteredLogsCache.length}`, margin, y);
-
-            const facilityFilter = document.getElementById('facilityFilter').value;
-            const courseFilter = document.getElementById('courseFilter').value;
-            const departmentFilter = document.getElementById('departmentFilter').value;
-
-            if (facilityFilter || courseFilter || departmentFilter) {
-                y += 18;
-                doc.setFont("helvetica", "bold");
-                doc.text("Applied Filters:", margin, y);
-                doc.setFont("helvetica", "normal");
-
-                y += 15;
-                if (facilityFilter) {
-                    doc.text(`Facility: ${facilityFilter}`, margin + 20, y);
-                    y += 15;
-                }
-                if (courseFilter) {
-                    doc.text(`Course: ${courseFilter}`, margin + 20, y);
-                    y += 15;
-                }
-                if (departmentFilter) {
-                    doc.text(`Department: ${departmentFilter}`, margin + 20, y);
-                    y += 15;
-                }
-            }
-
-            y += 25;
-
-            if (y > pageHeight - 100) {
-                doc.addPage();
-                y = margin;
-            }
-
-            // By Facility User Counts
-            {
-                let currentY = y;
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(11);
-                doc.text("User Counts by Facility:", margin, currentY);
-                currentY += 15;
-
-                const facilityCounts = {};
-                filteredLogsCache.forEach(log => {
-                    const fac = log.facility || "Unknown";
-                    facilityCounts[fac] = (facilityCounts[fac] || 0) + 1;
-                });
-
-                doc.setFont("helvetica", "normal");
-                for (const [facility, count] of Object.entries(facilityCounts)) {
-                    if (currentY > pageHeight - 100) {
-                        doc.addPage();
-                        currentY = margin;
+                if (format === 'excel') {
+                    const wsData = [
+                        ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'],
+                        ...filteredLogsCache.map((log, i) => [
+                            i + 1,
+                            log.uid,
+                            log.username,
+                            log.course,
+                            log.department,
+                            log.time,
+                            log.time_out,
+                            log.date,
+                            log.purpose,
+                            log.facility
+                        ])
+                    ];
+                    const ws = XLSX.utils.aoa_to_sheet(wsData);
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Logs');
+                    XLSX.writeFile(wb, 'Facility_Utilization_Report.xlsx');
+                } else if (format === 'pdf') {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        alert("jsPDF is not loaded properly.");
+                        return;
                     }
-                    doc.text(`${facility}: ${count} records`, margin + 15, currentY);
-                    currentY += 15;
-                }
-                y = currentY + 10;
-            }
 
-            // Fixed Facility Utilization Time Summary - Accurate calculation based on facility usage periods
-            {
-                if (y > pageHeight - 100) {
-                    doc.addPage();
-                    y = margin;
-                }
+                    const {
+                        jsPDF
+                    } = window.jspdf;
+                    const doc = new jsPDF('l', 'pt', 'legal'); // landscape, points, legal size
 
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(12);
-                doc.text("Facility Utilization Time Summary (24 Hours Operation)", margin, y);
-                y += 20;
+                    const margin = 40;
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    let y = margin;
 
-                // Available hours: 24 hours = 1440 minutes
-                const dailyAvailableMinutes = 24 * 60; // 1440 minutes
+                    // Header with logo and text (Using asset() helper for correct URL)
+                    const logoWidth = 60;
+                    const logoHeight = 60;
+                    const spacing = 10;
+                    const centerX = pageWidth / 2;
+                    const startX = centerX - (logoWidth + spacing + 320) / 2; // Adjusted for text width
 
-                // Get ALL unique facilities from FILTERED logs
-                const uniqueFacilities = [...new Set(filteredLogsCache.map(log => log.facility || 'Unknown'))];
+                    // CORRECTED: Ensure the asset path is correct from the public directory root
+                    const logoUrl = "{{ asset('images/clsu.png') }}";
 
-                // If no filtered logs exist, skip this section
-                if (filteredLogsCache.length === 0) {
+                    try {
+                        doc.addImage(logoUrl, 'PNG', startX, y, logoWidth, logoHeight);
+                    } catch (e) {
+                        console.error("Failed to add CLSU Logo to PDF from URL:", e);
+                    }
+
+                    // Header Text
                     doc.setFont("helvetica", "normal");
-                    doc.setFontSize(10);
-                    doc.text("No logs available in filtered results.", margin, y);
-                    y += 20;
-                } else {
-                    // Process each facility
-                    uniqueFacilities.forEach(facility => {
+                    doc.setFontSize(11);
+                    doc.text("Republic of the Philippines", centerX, y + 10, {
+                        align: "center"
+                    });
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(14);
+                    doc.text("CENTRAL LUZON STATE UNIVERSITY", centerX, y + 26, {
+                        align: "center"
+                    });
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(11);
+                    doc.text("Science City of Muñoz, Nueva Ecija", centerX, y + 40, {
+                        align: "center"
+                    });
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(12);
+                    doc.text("COLLEGE OF ENGINEERING", centerX, y + 66, {
+                        align: "center"
+                    });
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(11);
+                    doc.text("Department of Information Technology", centerX, y + 80, {
+                        align: "center"
+                    });
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(13);
+                    doc.text("FACILITY UTILIZATION REPORT", centerX, y + 110, {
+                        align: "center"
+                    });
+
+                    y += 140;
+
+                    // REPORT SUMMARY
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(12);
+                    doc.text("REPORT SUMMARY", margin, y);
+
+                    // Date Made: (Right Aligned, First in the Date Area)
+                    const currentDate = new Date();
+                    const options = {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        timeZone: 'Asia/Manila'
+                    };
+                    const formattedCurrentDate = currentDate.toLocaleDateString('en-US', options);
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(11);
+                    const labelDateMade = "Date Made:";
+                    const dateMadeText = `${formattedCurrentDate}`;
+                    const dateMadeFullText = `${labelDateMade} ${dateMadeText}`;
+                    const dateMadeFullWidth = doc.getTextWidth(dateMadeFullText);
+                    const xStartMade = pageWidth - margin - dateMadeFullWidth;
+
+                    doc.text(labelDateMade, xStartMade, y + 18, {
+                        align: 'left'
+                    });
+                    doc.setFont("helvetica", "normal");
+                    doc.text(dateMadeText, xStartMade + doc.getTextWidth(labelDateMade) + 5, y + 18, {
+                        align: 'left'
+                    });
+
+                    let currentYForDateRange = y + 18;
+                    if (startDate && endDate) {
+                        currentYForDateRange += 18;
+                        const labelDateRange = "Date Range:";
+
+                        const startFormattedDate = new Date(startDate).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                        const endFormattedDate = new Date(endDate).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+
+                        const dateRangeText = ` ${startFormattedDate} - ${endFormattedDate}`;
+                        const dateRangeFullText = `${labelDateRange}${dateRangeText}`;
+                        const dateRangeFullWidth = doc.getTextWidth(dateRangeFullText);
+                        const xStartRange = pageWidth - margin - dateRangeFullWidth;
+
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(11);
+                        doc.text(labelDateRange, xStartRange, currentYForDateRange, {
+                            align: 'left'
+                        });
+                        doc.setFont("helvetica", "normal");
+                        doc.text(dateRangeText, xStartRange + doc.getTextWidth(labelDateRange) + 5, currentYForDateRange, {
+                            align: 'left'
+                        });
+                    }
+
+                    y = currentYForDateRange - 13;
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(11);
+                    doc.text(`Total Records: ${filteredLogsCache.length}`, margin, y);
+
+                    const facilityFilter = document.getElementById('facilityFilter').value;
+                    const courseFilter = document.getElementById('courseFilter').value;
+                    const departmentFilter = document.getElementById('departmentFilter').value;
+
+                    if (facilityFilter || courseFilter || departmentFilter) {
+                        y += 18;
+                        doc.setFont("helvetica", "bold");
+                        doc.text("Applied Filters:", margin, y);
+                        doc.setFont("helvetica", "normal");
+
+                        y += 15;
+                        if (facilityFilter) {
+                            doc.text(`Facility: ${facilityFilter}`, margin + 20, y);
+                            y += 15;
+                        }
+                        if (courseFilter) {
+                            doc.text(`Course: ${courseFilter}`, margin + 20, y);
+                            y += 15;
+                        }
+                        if (departmentFilter) {
+                            doc.text(`Department: ${departmentFilter}`, margin + 20, y);
+                            y += 15;
+                        }
+                    }
+
+                    y += 25;
+
+                    if (y > pageHeight - 100) {
+                        doc.addPage();
+                        y = margin;
+                    }
+
+                    // By Facility User Counts
+                    {
+                        let currentY = y;
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(11);
+                        doc.text("User Counts by Facility:", margin, currentY);
+                        currentY += 15;
+
+                        const facilityCounts = {};
+                        filteredLogsCache.forEach(log => {
+                            const fac = log.facility || "Unknown";
+                            facilityCounts[fac] = (facilityCounts[fac] || 0) + 1;
+                        });
+
+                        doc.setFont("helvetica", "normal");
+                        for (const [facility, count] of Object.entries(facilityCounts)) {
+                            if (currentY > pageHeight - 100) {
+                                doc.addPage();
+                                currentY = margin;
+                            }
+                            doc.text(`${facility}: ${count} records`, margin + 15, currentY);
+                            currentY += 15;
+                        }
+                        y = currentY + 10;
+                    }
+
+                    // Fixed Facility Utilization Time Summary - Accurate calculation based on facility usage periods
+                    {
                         if (y > pageHeight - 100) {
                             doc.addPage();
                             y = margin;
                         }
 
-                        // Facility header
                         doc.setFont("helvetica", "bold");
-                        doc.setFontSize(11);
-                        doc.text(`Facility: ${facility}`, margin, y);
-                        y += 15;
+                        doc.setFontSize(12);
+                        doc.text("Facility Utilization Time Summary (24 Hours Operation)", margin, y);
+                        y += 20;
 
-                        // Get all logs for this facility from filtered data
-                        const facilityLogs = filteredLogsCache.filter(log => (log.facility || 'Unknown') === facility);
+                        // Available hours: 24 hours = 1440 minutes
+                        const dailyAvailableMinutes = 24 * 60; // 1440 minutes
 
-                        // Get all dates where this facility appears in filtered logs
-                        const facilityDates = [...new Set(facilityLogs.map(log => log.date).filter(date => date))].sort();
+                        // Get ALL unique facilities from FILTERED logs
+                        const uniqueFacilities = [...new Set(filteredLogsCache.map(log => log.facility || 'Unknown'))];
 
-                        if (facilityDates.length === 0) {
-                            // Facility exists in filtered data but has no valid dates
-                            doc.setFont("helvetica", "italic");
+                        // If no filtered logs exist, skip this section
+                        if (filteredLogsCache.length === 0) {
+                            doc.setFont("helvetica", "normal");
                             doc.setFontSize(10);
-                            doc.text("No date information available for this facility in filtered results.", margin + 10, y);
-                            y += 25;
-                            return; // Skip to next facility
-                        }
+                            doc.text("No logs available in filtered results.", margin, y);
+                            y += 20;
+                        } else {
+                            // Process each facility
+                            uniqueFacilities.forEach(facility => {
+                                if (y > pageHeight - 100) {
+                                    doc.addPage();
+                                    y = margin;
+                                }
 
-                        // Enhanced time parsing function
-                        function parseTimeString(timeStr, dateStr) {
-                            if (!timeStr || !dateStr) return null;
+                                // Facility header
+                                doc.setFont("helvetica", "bold");
+                                doc.setFontSize(11);
+                                doc.text(`Facility: ${facility}`, margin, y);
+                                y += 15;
 
-                            // Convert to strings and clean
-                            const cleanTime = String(timeStr).trim();
-                            const cleanDate = String(dateStr).trim();
+                                // Get all logs for this facility from filtered data
+                                const facilityLogs = filteredLogsCache.filter(log => (log.facility || 'Unknown') === facility);
 
-                            if (!cleanTime || !cleanDate || cleanTime === '' || cleanDate === '') return null;
+                                // Get all dates where this facility appears in filtered logs
+                                const facilityDates = [...new Set(facilityLogs.map(log => log.date).filter(date => date))].sort();
 
-                            try {
-                                // Parse date components first
-                                let year, month, day;
-                                const dateParts = cleanDate.split(/[-\/\.]/);
+                                if (facilityDates.length === 0) {
+                                    // Facility exists in filtered data but has no valid dates
+                                    doc.setFont("helvetica", "italic");
+                                    doc.setFontSize(10);
+                                    doc.text("No date information available for this facility in filtered results.", margin + 10, y);
+                                    y += 25;
+                                    return; // Skip to next facility
+                                }
 
-                                if (dateParts.length >= 3) {
-                                    if (dateParts[0].length === 4) {
-                                        // YYYY-MM-DD format
-                                        year = parseInt(dateParts[0]);
-                                        month = parseInt(dateParts[1]) - 1;
-                                        day = parseInt(dateParts[2]);
-                                    } else if (dateParts[2].length === 4) {
-                                        // MM/DD/YYYY format
-                                        month = parseInt(dateParts[0]) - 1;
-                                        day = parseInt(dateParts[1]);
-                                        year = parseInt(dateParts[2]);
-                                    } else {
-                                        // Handle 2-digit years
-                                        month = parseInt(dateParts[0]) - 1;
-                                        day = parseInt(dateParts[1]);
-                                        year = parseInt(dateParts[2]);
-                                        if (year < 50) year += 2000;
-                                        else if (year < 100) year += 1900;
+                                // Enhanced time parsing function
+                                function parseTimeString(timeStr, dateStr) {
+                                    if (!timeStr || !dateStr) return null;
+
+                                    // Convert to strings and clean
+                                    const cleanTime = String(timeStr).trim();
+                                    const cleanDate = String(dateStr).trim();
+
+                                    if (!cleanTime || !cleanDate || cleanTime === '' || cleanDate === '') return null;
+
+                                    try {
+                                        // Parse date components first
+                                        let year, month, day;
+                                        const dateParts = cleanDate.split(/[-\/\.]/);
+
+                                        if (dateParts.length >= 3) {
+                                            if (dateParts[0].length === 4) {
+                                                // YYYY-MM-DD format
+                                                year = parseInt(dateParts[0]);
+                                                month = parseInt(dateParts[1]) - 1;
+                                                day = parseInt(dateParts[2]);
+                                            } else if (dateParts[2].length === 4) {
+                                                // MM/DD/YYYY format
+                                                month = parseInt(dateParts[0]) - 1;
+                                                day = parseInt(dateParts[1]);
+                                                year = parseInt(dateParts[2]);
+                                            } else {
+                                                // Handle 2-digit years
+                                                month = parseInt(dateParts[0]) - 1;
+                                                day = parseInt(dateParts[1]);
+                                                year = parseInt(dateParts[2]);
+                                                if (year < 50) year += 2000;
+                                                else if (year < 100) year += 1900;
+                                            }
+                                        } else {
+                                            return null;
+                                        }
+
+                                        // Parse time components with comprehensive regex
+                                        let timeRegex = /^(\d{1,2})[:.]?(\d{2})(?:[:.](\d{2}))?(?:\s*(AM|PM|am|pm))?$/;
+                                        let match = cleanTime.match(timeRegex);
+
+                                        // Try parsing time without separators (like 730 for 7:30)
+                                        if (!match && cleanTime.match(/^\d{3,4}$/)) {
+                                            const timeNum = cleanTime.padStart(4, '0');
+                                            const hours = timeNum.substring(0, 2);
+                                            const minutes = timeNum.substring(2, 4);
+                                            match = [cleanTime, hours, minutes, null, null];
+                                        }
+
+                                        if (match) {
+                                            let hours = parseInt(match[1]);
+                                            const minutes = parseInt(match[2]);
+                                            const seconds = match[3] ? parseInt(match[3]) : 0;
+                                            const ampm = match[4] ? match[4].toUpperCase() : null;
+
+                                            // Handle 12-hour format conversion
+                                            if (ampm) {
+                                                if (ampm === 'PM' && hours !== 12) {
+                                                    hours += 12;
+                                                } else if (ampm === 'AM' && hours === 12) {
+                                                    hours = 0;
+                                                }
+                                            }
+
+                                            // Validate parsed components
+                                            if (year >= 1900 && year <= 2100 &&
+                                                month >= 0 && month <= 11 &&
+                                                day >= 1 && day <= 31 &&
+                                                hours >= 0 && hours <= 23 &&
+                                                minutes >= 0 && minutes <= 59 &&
+                                                seconds >= 0 && seconds <= 59) {
+
+                                                const dateTime = new Date(year, month, day, hours, minutes, seconds);
+                                                if (!isNaN(dateTime.getTime())) {
+                                                    return dateTime;
+                                                }
+                                            }
+                                        }
+
+                                        return null;
+                                    } catch (e) {
+                                        return null;
                                     }
-                                } else {
-                                    return null;
                                 }
 
-                                // Parse time components with comprehensive regex
-                                let timeRegex = /^(\d{1,2})[:.]?(\d{2})(?:[:.](\d{2}))?(?:\s*(AM|PM|am|pm))?$/;
-                                let match = cleanTime.match(timeRegex);
+                                // Function to merge overlapping time intervals
+                                function mergeTimeIntervals(intervals) {
+                                    if (intervals.length === 0) return [];
 
-                                // Try parsing time without separators (like 730 for 7:30)
-                                if (!match && cleanTime.match(/^\d{3,4}$/)) {
-                                    const timeNum = cleanTime.padStart(4, '0');
-                                    const hours = timeNum.substring(0, 2);
-                                    const minutes = timeNum.substring(2, 4);
-                                    match = [cleanTime, hours, minutes, null, null];
-                                }
+                                    // Sort intervals by start time
+                                    intervals.sort((a, b) => a.start - b.start);
 
-                                if (match) {
-                                    let hours = parseInt(match[1]);
-                                    const minutes = parseInt(match[2]);
-                                    const seconds = match[3] ? parseInt(match[3]) : 0;
-                                    const ampm = match[4] ? match[4].toUpperCase() : null;
+                                    const merged = [intervals[0]];
 
-                                    // Handle 12-hour format conversion
-                                    if (ampm) {
-                                        if (ampm === 'PM' && hours !== 12) {
-                                            hours += 12;
-                                        } else if (ampm === 'AM' && hours === 12) {
-                                            hours = 0;
+                                    for (let i = 1; i < intervals.length; i++) {
+                                        const current = intervals[i];
+                                        const lastMerged = merged[merged.length - 1];
+
+                                        // If current interval overlaps with the last merged interval
+                                        if (current.start <= lastMerged.end) {
+                                            // Merge by extending the end time
+                                            lastMerged.end = Math.max(lastMerged.end, current.end);
+                                        } else {
+                                            // No overlap, add current interval
+                                            merged.push(current);
                                         }
                                     }
 
-                                    // Validate parsed components
-                                    if (year >= 1900 && year <= 2100 &&
-                                        month >= 0 && month <= 11 &&
-                                        day >= 1 && day <= 31 &&
-                                        hours >= 0 && hours <= 23 &&
-                                        minutes >= 0 && minutes <= 59 &&
-                                        seconds >= 0 && seconds <= 59) {
-
-                                        const dateTime = new Date(year, month, day, hours, minutes, seconds);
-                                        if (!isNaN(dateTime.getTime())) {
-                                            return dateTime;
-                                        }
-                                    }
+                                    return merged;
                                 }
 
-                                return null;
-                            } catch (e) {
-                                return null;
-                            }
-                        }
+                                // Calculate ACTUAL facility utilization by date
+                                const facilityData = {};
+                                let totalUtilizedMinutes = 0;
+                                let totalDays = 0;
+                                let hasValidTimeData = false;
+                                let debugInfo = [];
 
-                        // Function to merge overlapping time intervals
-                        function mergeTimeIntervals(intervals) {
-                            if (intervals.length === 0) return [];
-
-                            // Sort intervals by start time
-                            intervals.sort((a, b) => a.start - b.start);
-
-                            const merged = [intervals[0]];
-
-                            for (let i = 1; i < intervals.length; i++) {
-                                const current = intervals[i];
-                                const lastMerged = merged[merged.length - 1];
-
-                                // If current interval overlaps with the last merged interval
-                                if (current.start <= lastMerged.end) {
-                                    // Merge by extending the end time
-                                    lastMerged.end = Math.max(lastMerged.end, current.end);
-                                } else {
-                                    // No overlap, add current interval
-                                    merged.push(current);
-                                }
-                            }
-
-                            return merged;
-                        }
-
-                        // Calculate ACTUAL facility utilization by date
-                        const facilityData = {};
-                        let totalUtilizedMinutes = 0;
-                        let totalDays = 0;
-                        let hasValidTimeData = false;
-                        let debugInfo = [];
-
-                        // Initialize all dates for this facility
-                        facilityDates.forEach(date => {
-                            facilityData[date] = 0; // minutes utilized
-                        });
-
-                        // Process each date separately
-                        facilityDates.forEach(date => {
-                            const dayLogs = facilityLogs.filter(log => log.date === date);
-                            const timeIntervals = [];
-
-                            // Parse all valid time intervals for this date
-                            dayLogs.forEach((log, index) => {
-                                const hasTimeIn = log.time !== undefined && log.time !== null && String(log.time).trim() !== '';
-                                const hasTimeOut = log.time_out !== undefined && log.time_out !== null && String(log.time_out).trim() !== '';
-
-                                if (hasTimeIn && hasTimeOut) {
-                                    const timeIn = parseTimeString(log.time, log.date);
-                                    const timeOut = parseTimeString(log.time_out, log.date);
-
-                                    if (timeIn && timeOut) {
-                                        // Handle case where time_out is next day
-                                        let adjustedTimeOut = timeOut;
-                                        if (timeOut <= timeIn) {
-                                            adjustedTimeOut = new Date(timeOut.getTime() + (24 * 60 * 60 * 1000));
-                                        }
-
-                                        if (adjustedTimeOut > timeIn) {
-                                            timeIntervals.push({
-                                                start: timeIn.getTime(),
-                                                end: adjustedTimeOut.getTime(),
-                                                user: log.name || 'Unknown',
-                                                originalIn: log.time,
-                                                originalOut: log.time_out
-                                            });
-                                            hasValidTimeData = true;
-                                        }
-                                    }
-                                }
-                            });
-
-                            // Merge overlapping intervals to get actual facility usage time
-                            const mergedIntervals = mergeTimeIntervals(timeIntervals);
-
-                            // Calculate total utilization for this date
-                            let dailyUtilization = 0;
-                            mergedIntervals.forEach(interval => {
-                                const duration = interval.end - interval.start;
-                                dailyUtilization += Math.round(duration / (1000 * 60)); // Convert to minutes
-                            });
-
-                            facilityData[date] = dailyUtilization;
-
-                            // Debug info for specific facilities
-                            if (['ITLEC 204', 'NETLAB 211', 'READING CENTER'].includes(facility)) {
-                                debugInfo.push({
-                                    date: date,
-                                    totalLogs: dayLogs.length,
-                                    validIntervals: timeIntervals.length,
-                                    mergedIntervals: mergedIntervals.length,
-                                    utilization: dailyUtilization,
-                                    intervals: timeIntervals.map(i => ({
-                                        user: i.user,
-                                        in: i.originalIn,
-                                        out: i.originalOut,
-                                        start: new Date(i.start).toLocaleTimeString(),
-                                        end: new Date(i.end).toLocaleTimeString()
-                                    }))
+                                // Initialize all dates for this facility
+                                facilityDates.forEach(date => {
+                                    facilityData[date] = 0; // minutes utilized
                                 });
-                            }
-                        });
 
-                        // Debug output for specific facilities
-                        if (['ITLEC 204', 'NETLAB 211', 'READING CENTER'].includes(facility)) {
-                            console.log(`\n=== DETAILED DEBUG FOR ${facility} ===`);
-                            console.log('All logs for facility:', facilityLogs);
-                            console.log('Processed data by date:', debugInfo);
-                            console.log('Final facility data:', facilityData);
-                            console.log('Has valid time data:', hasValidTimeData);
-                        }
+                                // Process each date separately
+                                facilityDates.forEach(date => {
+                                    const dayLogs = facilityLogs.filter(log => log.date === date);
+                                    const timeIntervals = [];
 
-                        // Check if we have any logs with time data
-                        const logsWithTimeFields = facilityLogs.filter(log => {
-                            const hasTimeIn = log.time !== undefined && log.time !== null && String(log.time).trim() !== '';
-                            const hasTimeOut = log.time_out !== undefined && log.time_out !== null && String(log.time_out).trim() !== '';
-                            return hasTimeIn && hasTimeOut;
-                        });
+                                    // Parse all valid time intervals for this date
+                                    dayLogs.forEach((log, index) => {
+                                        const hasTimeIn = log.time !== undefined && log.time !== null && String(log.time).trim() !== '';
+                                        const hasTimeOut = log.time_out !== undefined && log.time_out !== null && String(log.time_out).trim() !== '';
 
-                        if (logsWithTimeFields.length === 0) {
-                            // No time data available at all
-                            doc.setFont("helvetica", "italic");
-                            doc.setFontSize(10);
-                            doc.text("This facility appears in filtered results but has no time data.", margin + 10, y);
-                            y += 15;
-                            doc.text(`Total visits: ${facilityLogs.length} on ${facilityDates.length} day(s)`, margin + 10, y);
-                            y += 15;
-                            doc.text(`Dates: ${facilityDates.join(', ')}`, margin + 10, y);
-                            y += 25;
-                            return;
-                        }
+                                        if (hasTimeIn && hasTimeOut) {
+                                            const timeIn = parseTimeString(log.time, log.date);
+                                            const timeOut = parseTimeString(log.time_out, log.date);
 
-                        // Show utilization table
-                        doc.setFont("helvetica", "bold");
-                        doc.setFontSize(9);
-                        doc.text("Date", margin + 10, y);
-                        doc.text("Utilized Hours", margin + 90, y);
-                        doc.text("Unutilized Hours", margin + 180, y);
-                        doc.text("Available Hours", margin + 280, y);
-                        doc.text("Utilization %", margin + 380, y);
-                        y += 5;
+                                            if (timeIn && timeOut) {
+                                                // Handle case where time_out is next day
+                                                let adjustedTimeOut = timeOut;
+                                                if (timeOut <= timeIn) {
+                                                    adjustedTimeOut = new Date(timeOut.getTime() + (24 * 60 * 60 * 1000));
+                                                }
 
-                        // Draw header line
-                        doc.line(margin + 10, y, margin + 450, y);
-                        y += 10;
+                                                if (adjustedTimeOut > timeIn) {
+                                                    timeIntervals.push({
+                                                        start: timeIn.getTime(),
+                                                        end: adjustedTimeOut.getTime(),
+                                                        user: log.name || 'Unknown',
+                                                        originalIn: log.time,
+                                                        originalOut: log.time_out
+                                                    });
+                                                    hasValidTimeData = true;
+                                                }
+                                            }
+                                        }
+                                    });
 
-                        // Display daily data
-                        doc.setFont("helvetica", "normal");
-                        doc.setFontSize(8);
+                                    // Merge overlapping intervals to get actual facility usage time
+                                    const mergedIntervals = mergeTimeIntervals(timeIntervals);
 
-                        facilityDates.forEach(date => {
-                            if (y > pageHeight - 20) {
-                                doc.addPage();
-                                y = margin;
-                            }
+                                    // Calculate total utilization for this date
+                                    let dailyUtilization = 0;
+                                    mergedIntervals.forEach(interval => {
+                                        const duration = interval.end - interval.start;
+                                        dailyUtilization += Math.round(duration / (1000 * 60)); // Convert to minutes
+                                    });
 
-                            const utilizedMinutes = facilityData[date] || 0;
-                            const unutilizedMinutes = Math.max(0, dailyAvailableMinutes - utilizedMinutes);
-                            const utilizationPercent = ((utilizedMinutes / dailyAvailableMinutes) * 100).toFixed(1);
+                                    facilityData[date] = dailyUtilization;
 
-                            totalUtilizedMinutes += utilizedMinutes;
-                            totalDays++;
+                                    // Debug info for specific facilities
+                                    if (['ITLEC 204', 'NETLAB 211', 'READING CENTER'].includes(facility)) {
+                                        debugInfo.push({
+                                            date: date,
+                                            totalLogs: dayLogs.length,
+                                            validIntervals: timeIntervals.length,
+                                            mergedIntervals: mergedIntervals.length,
+                                            utilization: dailyUtilization,
+                                            intervals: timeIntervals.map(i => ({
+                                                user: i.user,
+                                                in: i.originalIn,
+                                                out: i.originalOut,
+                                                start: new Date(i.start).toLocaleTimeString(),
+                                                end: new Date(i.end).toLocaleTimeString()
+                                            }))
+                                        });
+                                    }
+                                });
 
-                            // Convert to hours and minutes
-                            const utilizedHours = Math.floor(utilizedMinutes / 60);
-                            const utilizedMins = Math.round(utilizedMinutes % 60);
-                            const unutilizedHours = Math.floor(unutilizedMinutes / 60);
-                            const unutilizedMins = Math.round(unutilizedMinutes % 60);
+                                // Debug output for specific facilities
+                                if (['ITLEC 204', 'NETLAB 211', 'READING CENTER'].includes(facility)) {
+                                    console.log(`\n=== DETAILED DEBUG FOR ${facility} ===`);
+                                    console.log('All logs for facility:', facilityLogs);
+                                    console.log('Processed data by date:', debugInfo);
+                                    console.log('Final facility data:', facilityData);
+                                    console.log('Has valid time data:', hasValidTimeData);
+                                }
 
-                            // Display row
-                            doc.text(date, margin + 10, y);
-                            doc.text(`${utilizedHours}h ${utilizedMins}m`, margin + 90, y);
-                            doc.text(`${unutilizedHours}h ${unutilizedMins}m`, margin + 180, y);
-                            doc.text("24h 0m", margin + 280, y);
-                            doc.text(`${utilizationPercent}%`, margin + 380, y);
-                            y += 12;
-                        });
+                                // Check if we have any logs with time data
+                                const logsWithTimeFields = facilityLogs.filter(log => {
+                                    const hasTimeIn = log.time !== undefined && log.time !== null && String(log.time).trim() !== '';
+                                    const hasTimeOut = log.time_out !== undefined && log.time_out !== null && String(log.time_out).trim() !== '';
+                                    return hasTimeIn && hasTimeOut;
+                                });
 
-                        // Total row
-                        if (totalDays > 0) {
-                            y += 5;
-                            doc.line(margin + 10, y, margin + 450, y);
+                                if (logsWithTimeFields.length === 0) {
+                                    // No time data available at all
+                                    doc.setFont("helvetica", "italic");
+                                    doc.setFontSize(10);
+                                    doc.text("This facility appears in filtered results but has no time data.", margin + 10, y);
+                                    y += 15;
+                                    doc.text(`Total visits: ${facilityLogs.length} on ${facilityDates.length} day(s)`, margin + 10, y);
+                                    y += 15;
+                                    doc.text(`Dates: ${facilityDates.join(', ')}`, margin + 10, y);
+                                    y += 25;
+                                    return;
+                                }
+
+                                // Show utilization table
+                                doc.setFont("helvetica", "bold");
+                                doc.setFontSize(9);
+                                doc.text("Date", margin + 10, y);
+                                doc.text("Utilized Hours", margin + 90, y);
+                                doc.text("Unutilized Hours", margin + 180, y);
+                                doc.text("Available Hours", margin + 280, y);
+                                doc.text("Utilization %", margin + 380, y);
+                                y += 5;
+
+                                // Draw header line
+                                doc.line(margin + 10, y, margin + 450, y);
+                                y += 10;
+
+                                // Display daily data
+                                doc.setFont("helvetica", "normal");
+                                doc.setFontSize(8);
+
+                                facilityDates.forEach(date => {
+                                    if (y > pageHeight - 20) {
+                                        doc.addPage();
+                                        y = margin;
+                                    }
+
+                                    const utilizedMinutes = facilityData[date] || 0;
+                                    const unutilizedMinutes = Math.max(0, dailyAvailableMinutes - utilizedMinutes);
+                                    const utilizationPercent = ((utilizedMinutes / dailyAvailableMinutes) * 100).toFixed(1);
+
+                                    totalUtilizedMinutes += utilizedMinutes;
+                                    totalDays++;
+
+                                    // Convert to hours and minutes
+                                    const utilizedHours = Math.floor(utilizedMinutes / 60);
+                                    const utilizedMins = Math.round(utilizedMinutes % 60);
+                                    const unutilizedHours = Math.floor(unutilizedMinutes / 60);
+                                    const unutilizedMins = Math.round(unutilizedMinutes % 60);
+
+                                    // Display row
+                                    doc.text(date, margin + 10, y);
+                                    doc.text(`${utilizedHours}h ${utilizedMins}m`, margin + 90, y);
+                                    doc.text(`${unutilizedHours}h ${unutilizedMins}m`, margin + 180, y);
+                                    doc.text("24h 0m", margin + 280, y);
+                                    doc.text(`${utilizationPercent}%`, margin + 380, y);
+                                    y += 12;
+                                });
+
+                                // Total row
+                                if (totalDays > 0) {
+                                    y += 5;
+                                    doc.line(margin + 10, y, margin + 450, y);
+                                    y += 10;
+
+                                    const totalUnutilizedMinutes = Math.max(0, (totalDays * dailyAvailableMinutes) - totalUtilizedMinutes);
+                                    const totalAvailableMinutes = totalDays * dailyAvailableMinutes;
+                                    const totalUtilizationPercent = ((totalUtilizedMinutes / totalAvailableMinutes) * 100).toFixed(1);
+
+                                    const totalUtilizedHours = Math.floor(totalUtilizedMinutes / 60);
+                                    const totalUtilizedMins = Math.round(totalUtilizedMinutes % 60);
+                                    const totalUnutilizedHours = Math.floor(totalUnutilizedMinutes / 60);
+                                    const totalUnutilizedMins = Math.round(totalUnutilizedMinutes % 60);
+                                    const totalAvailableHours = Math.floor(totalAvailableMinutes / 60);
+                                    const totalAvailableMins = Math.round(totalAvailableMinutes % 60);
+
+                                    doc.setFont("helvetica", "bold");
+                                    doc.text("TOTAL:", margin + 10, y);
+                                    doc.text(`${totalUtilizedHours}h ${totalUtilizedMins}m`, margin + 90, y);
+                                    doc.text(`${totalUnutilizedHours}h ${totalUnutilizedMins}m`, margin + 180, y);
+                                    doc.text(`${totalAvailableHours}h ${totalAvailableMins}m`, margin + 280, y);
+                                    doc.text(`${totalUtilizationPercent}%`, margin + 380, y);
+
+                                    y += 25;
+                                }
+
+                                doc.setFont("helvetica", "normal");
+                            });
+
                             y += 10;
-
-                            const totalUnutilizedMinutes = Math.max(0, (totalDays * dailyAvailableMinutes) - totalUtilizedMinutes);
-                            const totalAvailableMinutes = totalDays * dailyAvailableMinutes;
-                            const totalUtilizationPercent = ((totalUtilizedMinutes / totalAvailableMinutes) * 100).toFixed(1);
-
-                            const totalUtilizedHours = Math.floor(totalUtilizedMinutes / 60);
-                            const totalUtilizedMins = Math.round(totalUtilizedMinutes % 60);
-                            const totalUnutilizedHours = Math.floor(totalUnutilizedMinutes / 60);
-                            const totalUnutilizedMins = Math.round(totalUnutilizedMinutes % 60);
-                            const totalAvailableHours = Math.floor(totalAvailableMinutes / 60);
-                            const totalAvailableMins = Math.round(totalAvailableMinutes % 60);
-
-                            doc.setFont("helvetica", "bold");
-                            doc.text("TOTAL:", margin + 10, y);
-                            doc.text(`${totalUtilizedHours}h ${totalUtilizedMins}m`, margin + 90, y);
-                            doc.text(`${totalUnutilizedHours}h ${totalUnutilizedMins}m`, margin + 180, y);
-                            doc.text(`${totalAvailableHours}h ${totalAvailableMins}m`, margin + 280, y);
-                            doc.text(`${totalUtilizationPercent}%`, margin + 380, y);
-
-                            y += 25;
                         }
+                    }
 
-                        doc.setFont("helvetica", "normal");
+                    // Draw table
+                    const headers = [
+                        ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility']
+                    ];
+                    const data = filteredLogsCache.map((log, i) => [
+                        i + 1,
+                        log.uid || '-',
+                        log.username || '-',
+                        log.course || '-',
+                        log.department || '-',
+                        log.time || '-',
+                        log.time_out || '-',
+                        log.date || '-',
+                        log.purpose || '-',
+                        log.facility || '-'
+                    ]);
+
+                    doc.autoTable({
+                        head: headers,
+                        body: data,
+                        startY: y,
+                        margin: {
+                            top: margin,
+                            left: margin,
+                            right: margin,
+                            bottom: margin
+                        },
+                        styles: {
+                            fontSize: 9,
+                            cellPadding: 4,
+                            overflow: 'linebreak',
+                            valign: 'middle'
+                        },
+                        headStyles: {
+                            fillColor: [0, 123, 255],
+                            textColor: 255,
+                            fontStyle: 'bold'
+                        },
+                        alternateRowStyles: {
+                            fillColor: [240, 240, 240]
+                        },
+                        didDrawPage: function(data) {
+                            // Footer
+                            let str = "Page " + doc.internal.getNumberOfPages();
+                            doc.setFontSize(9);
+                            const xPos = doc.internal.pageSize.getWidth() - data.settings.margin.right;
+                            doc.text(str, xPos, doc.internal.pageSize.getHeight() - 10, {
+                                align: 'right'
+                            });
+                        }
                     });
 
-                    y += 10;
-                }
-            }
+                    doc.save('Facility_Utilization_Report.pdf');
+                } else if (format === 'csv') {
+                    // CSV download logic
+                    const header = ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'];
+                    const rows = filteredLogsCache.map((log, i) => [
+                        i + 1,
+                        log.uid,
+                        log.username,
+                        log.course,
+                        log.department,
+                        log.time,
+                        log.time_out,
+                        log.date,
+                        log.purpose,
+                        log.facility
+                    ]);
 
-            // Draw table
-            const headers = [
-                ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility']
-            ];
-            const data = filteredLogsCache.map((log, i) => [
-                i + 1,
-                log.uid || '-',
-                log.username || '-',
-                log.course || '-',
-                log.department || '-',
-                log.time || '-',
-                log.time_out || '-',
-                log.date || '-',
-                log.purpose || '-',
-                log.facility || '-'
-            ]);
-
-            doc.autoTable({
-                head: headers,
-                body: data,
-                startY: y,
-                margin: {
-                    top: margin,
-                    left: margin,
-                    right: margin,
-                    bottom: margin
-                },
-                styles: {
-                    fontSize: 9,
-                    cellPadding: 4,
-                    overflow: 'linebreak',
-                    valign: 'middle'
-                },
-                headStyles: {
-                    fillColor: [0, 123, 255],
-                    textColor: 255,
-                    fontStyle: 'bold'
-                },
-                alternateRowStyles: {
-                    fillColor: [240, 240, 240]
-                },
-                didDrawPage: function(data) {
-                    // Footer
-                    let str = "Page " + doc.internal.getNumberOfPages();
-                    doc.setFontSize(9);
-                    const xPos = doc.internal.pageSize.getWidth() - data.settings.margin.right;
-                    doc.text(str, xPos, doc.internal.pageSize.getHeight() - 10, {
-                        align: 'right'
+                    let csvContent = header.join(',') + '\n';
+                    rows.forEach(row => {
+                        csvContent += row.map(e => {
+                            // Enclose fields with commas or newlines in double quotes
+                            const str = String(e || '');
+                            return str.includes(',') || str.includes('\n') || str.includes('"') ?
+                                `"${str.replace(/"/g, '""')}"` :
+                                str;
+                        }).join(',') + '\n';
                     });
+
+                    const blob = new Blob([csvContent], {
+                        type: 'text/csv;charset=utf-8;'
+                    });
+                    const link = document.createElement('a');
+                    if (link.download !== undefined) { // feature detection
+                        const url = URL.createObjectURL(blob);
+                        link.setAttribute('href', url);
+                        link.setAttribute('download', 'Facility_Utilization_Report.csv');
+                        link.style.visibility = 'hidden';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
                 }
-            });
-
-            doc.save('Facility_Utilization_Report.pdf');
-        } else if (format === 'csv') {
-            // CSV download logic
-            const header = ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'];
-            const rows = filteredLogsCache.map((log, i) => [
-                i + 1,
-                log.uid,
-                log.username,
-                log.course,
-                log.department,
-                log.time,
-                log.time_out,
-                log.date,
-                log.purpose,
-                log.facility
-            ]);
-
-            let csvContent = header.join(',') + '\n';
-            rows.forEach(row => {
-                csvContent += row.map(e => {
-                    // Enclose fields with commas or newlines in double quotes
-                    const str = String(e || '');
-                    return str.includes(',') || str.includes('\n') || str.includes('"') ?
-                        `"${str.replace(/"/g, '""')}"` :
-                        str;
-                }).join(',') + '\n';
-            });
-
-            const blob = new Blob([csvContent], {
-                type: 'text/csv;charset=utf-8;'
-            });
-            const link = document.createElement('a');
-            if (link.download !== undefined) { // feature detection
-                const url = URL.createObjectURL(blob);
-                link.setAttribute('href', url);
-                link.setAttribute('download', 'Facility_Utilization_Report.csv');
-                link.style.visibility = 'hidden';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+            } catch (error) {
+                console.error("Download failed:", error);
+                alert("An error occurred while generating the report. Please try again.");
+            } finally {
+                hideLoader(); // Hide loader after download process
             }
-        }
+        }, 300); // 300ms delay to ensure loader is visible
     } // End of downloadLogs function
 
     // --- Initial Load and Polling Setup ---
@@ -1331,6 +1362,21 @@
                 sidebar.classList.toggle('show');
                 body.classList.toggle('sidebar-open');
             }
+        });
+
+        // Add a click listener to all sidebar links to show the loader
+        const sidebarLinks = document.querySelectorAll('.sidebar-menu-item');
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', (event) => {
+                // Prevent the default navigation for a moment to show the loader
+                event.preventDefault(); 
+                showLoader();
+
+                // Wait a moment before navigating to ensure the loader is visible
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 300); // Adjust this delay as needed
+            });
         });
 
         document.addEventListener('click', function(event) {
