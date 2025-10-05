@@ -38,7 +38,6 @@ Route::get('/reset-password/{token}', [ForgotPassManager::class, 'ResetPass'])->
 Route::post('/reset-password', [ForgotPassManager::class, 'ResetPassPost'])->name('reset.password.post'); // Handles reset password submission
 
 
-
 Route::middleware(['auth:admin'])->group(function () { // Apply 'admin' guard middleware
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/manual-log', [ManualLogController::class, 'index'])->name('manual.index');
