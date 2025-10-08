@@ -197,7 +197,7 @@ small.text-white {
 }
 
 .forgot-link a {
-    color: var(--clsu-medium-green);
+    color: var(--clsu-light-text);
     text-decoration: none;
     font-size: 1.05rem;
     font-weight: 500;
