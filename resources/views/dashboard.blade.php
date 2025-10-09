@@ -108,8 +108,8 @@
                                             <th>#</th>
                                             <th>UID</th>
                                             <th>Name</th>
-                                            <th>Course</th>
-                                            <th>Department/Institution</th>
+                                            <th>Program</th>
+                                            <th>College/Institution</th>
                                             <th>Time In</th>
                                             <th>Time Out</th>
                                             <th>Date</th>

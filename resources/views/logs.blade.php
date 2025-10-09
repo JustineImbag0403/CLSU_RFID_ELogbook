@@ -36,7 +36,7 @@
             <div class="position-sticky">
                 <a href="{{ url('dashboard') }}" class="sidebar-menu-item"><i class="fas fa-tachometer-alt me-2"></i><span class="sidebar-text">Dashboard</span></a>
                 <a href="{{ route('logs') }}" class="sidebar-menu-item active"><i class="fas fa-list me-2"></i><span class="sidebar-text">Logs and Reports</span></a>
-                <a href="{{ url('registered-users') }}" class="sidebar-menu-item active" data-tooltip="Registered Users"><i class="fas fa-users me-2"></i><span class="sidebar-text">Registered Users</span></a>
+                <a href="{{ url('registered-users') }}" class="sidebar-menu-item" data-tooltip="Registered Users"><i class="fas fa-users me-2"></i><span class="sidebar-text">Registered Users</span></a>
                 <a href="{{ route('login') }}" class="logout sidebar-menu-item" id="logoutBtn" data-tooltip="Logout">
                     <i class="fas fa-sign-out-alt me-2"></i>
                     <span class="sidebar-text">Logout</span>
@@ -79,8 +79,8 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label for="departmentFilter" class="form-label">Department/Institution</label>
-                        <input type="text" id="departmentFilter" class="form-control" list="departmentOptions" placeholder="Select or type department/institution">
+                        <label for="departmentFilter" class="form-label">College/Institution</label>
+                        <input type="text" id="departmentFilter" class="form-control" list="departmentOptions" placeholder="Select or type college/institution">
                         <datalist id="departmentOptions">
                         </datalist>
                     </div>
@@ -149,7 +149,7 @@
                             <th>UID</th>
                             <th>Name</th>
                             <th>Program</th>
-                            <th>Department/Institution</th>
+                            <th>College/Institution</th>
                             <th>Time In</th>
                             <th>Time Out</th>
                             <th>Date</th>

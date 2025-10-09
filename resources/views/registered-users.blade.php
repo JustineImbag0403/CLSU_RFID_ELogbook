@@ -84,7 +84,7 @@
                                             <th>UID</th>
                                             <th>Name</th>
                                             <th>Type</th>
-                                            <th>Department/Institution</th>
+                                            <th>College</th>
                                             <th>Program</th>
                                             <th>Actions</th>
                                         </tr>
@@ -150,7 +150,7 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="department" class="form-label">Department/Institution</label>
+                            <label for="department" class="form-label">College</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-building"></i></span>
                                 <select class="form-select" id="department" name="dept_institution" required>
@@ -209,16 +209,16 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="editDept" class="form-label">Department/Institution</label>
+                            <label for="editDept" class="form-label">College</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-building"></i></span>
                                 <select class="form-select" id="editDept" name="dept_institution" required>
-                                    <option value="" selected disabled>Select Department/Institution</option>
+                                    <option value="" selected disabled>Select College</option>
                                 </select>
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="editCourse" class="form-label">Program/Course</label>
+                            <label for="editCourse" class="form-label">Program</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-graduation-cap"></i></span>
                                 <select class="form-select" id="editCourse" name="course" required>
@@ -434,8 +434,8 @@
         // Function to populate the dropdowns
         function populateDropdowns(deptSelect, courseSelect, selectedDept = null, selectedCourse = null) {
             // Clear existing options
-            deptSelect.innerHTML = '<option value="" selected disabled>Select Department/Institution</option>';
-            courseSelect.innerHTML = '<option value="" selected disabled>Select Program/Course</option>';
+            deptSelect.innerHTML = '<option value="" selected disabled>Select College</option>';
+            courseSelect.innerHTML = '<option value="" selected disabled>Select Program</option>';
 
             // Populate Department dropdown
             institutions.forEach(institution => {

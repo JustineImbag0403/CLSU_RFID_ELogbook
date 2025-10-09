@@ -435,7 +435,7 @@
                     },
                     title: {
                         display: true,
-                        text: 'Users per Course'
+                        text: 'Users per Program'
                     }
                 }
             }
@@ -657,7 +657,7 @@
             try {
                 if (format === 'excel') {
                     const wsData = [
-                        ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'],
+                        ['#', 'UID', 'Name', 'Program', 'College/Institution', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'],
                         ...filteredLogsCache.map((log, i) => [
                             i + 1,
                             log.uid,
@@ -831,11 +831,11 @@
                             y += 15;
                         }
                         if (courseFilter) {
-                            doc.text(`Course: ${courseFilter}`, margin + 20, y);
+                            doc.text(`Program: ${courseFilter}`, margin + 20, y);
                             y += 15;
                         }
                         if (departmentFilter) {
-                            doc.text(`Department: ${departmentFilter}`, margin + 20, y);
+                            doc.text(`College/Institution: ${departmentFilter}`, margin + 20, y);
                             y += 15;
                         }
                     }
@@ -1227,7 +1227,7 @@
 
                     // Draw table
                     const headers = [
-                        ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility']
+                        ['#', 'UID', 'Name', 'Program', 'College/Institution', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility']
                     ];
                     const data = filteredLogsCache.map((log, i) => [
                         i + 1,
@@ -1280,7 +1280,7 @@
                     doc.save('Facility_Utilization_Report.pdf');
                 } else if (format === 'csv') {
                     // CSV download logic
-                    const header = ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'];
+                    const header = ['#', 'UID', 'Name', 'Program', 'College/Institution', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility'];
                     const rows = filteredLogsCache.map((log, i) => [
                         i + 1,
                         log.uid,
