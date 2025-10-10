@@ -36,7 +36,7 @@
             <div class="position-sticky">
                 <a href="{{ url('dashboard') }}" class="sidebar-menu-item"><i class="fas fa-tachometer-alt me-2"></i><span class="sidebar-text">Dashboard</span></a>
                 <a href="{{ route('logs') }}" class="sidebar-menu-item active"><i class="fas fa-list me-2"></i><span class="sidebar-text">Logs and Reports</span></a>
-                <a href="{{ url('registered-users') }}" class="sidebar-menu-item active" data-tooltip="Registered Users"><i class="fas fa-users me-2"></i><span class="sidebar-text">Registered Users</span></a>
+                <a href="{{ url('registered-users') }}" class="sidebar-menu-item" data-tooltip="Registered Users"><i class="fas fa-users me-2"></i><span class="sidebar-text">Registered Users</span></a>
                 <a href="{{ route('login') }}" class="logout sidebar-menu-item" id="logoutBtn" data-tooltip="Logout">
                     <i class="fas fa-sign-out-alt me-2"></i>
                     <span class="sidebar-text">Logout</span>

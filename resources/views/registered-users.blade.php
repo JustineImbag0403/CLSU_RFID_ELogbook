@@ -41,7 +41,7 @@
                     <i class="fas fa-list me-2"></i>
                     <span class="sidebar-text">Logs and Reports</span>
                 </a>
-                <a href="{{ route('registered-users') }}" class="sidebar-menu-item" data-tooltip="Registered Users">
+                <a href="{{ route('registered-users') }}" class="sidebar-menu-item active" data-tooltip="Registered Users">
                     <i class="fas fa-users me-2"></i>
                     <span class="sidebar-text">Registered Users</span>
                 </a>
