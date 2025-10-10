@@ -172,7 +172,8 @@ table tbody tr:hover {
 .sidebar-text {
     white-space: nowrap;
     overflow: hidden;
-    transition: opacity 0.3s ease-out, max-width 0.3s ease-out, transform 0.3s ease;
+    transition: opacity 0.3s ease-out, max-width 0.3s ease-out,
+        transform 0.3s ease;
     max-width: 190px;
     margin-left: 16px;
 }
@@ -253,25 +254,25 @@ table tbody tr:hover {
     height: 60px;
 }
 
-        .logo-img:hover {
-            transform: scale(1.1) rotate(5deg);
-        }
+.logo-img:hover {
+    transform: scale(1.1) rotate(5deg);
+}
 
-        @keyframes pulse {
-            0% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.05);
-            }
-            100% {
-                transform: scale(1);
-            }
-        }
-        
-        .logo-pulse {
-            animation: pulse 2s infinite;
-        }
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.logo-pulse {
+    animation: pulse 2s infinite;
+}
 
 .sidebar a {
     color: #e5e7eb;
@@ -904,81 +905,89 @@ body.sidebar-open .overlay {
 
 /* Loading overlay */
 #loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.9);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1050;
-            transition: opacity 0.3s ease-in-out;
-            opacity: 0;
-        }
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    transition: opacity 0.3s ease-in-out;
+    opacity: 0;
+}
 
-        #loading-overlay.visible {
-            display: flex;
-            opacity: 1;
-        }
+#loading-overlay.visible {
+    display: flex;
+    opacity: 1;
+}
 
-        .clsu-loader-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-family: 'Poppins', sans-serif;
-            color: #444;
-        }
+.clsu-loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: "Poppins", sans-serif;
+    color: #444;
+}
 
-        .clsu-loader-logo {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 20px;
-            animation: zoom-fade-in 1s ease-out forwards;
-        }
+.clsu-loader-logo {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+    animation: zoom-fade-in 1s ease-out forwards;
+}
 
-        .loader-dots {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 20px;
-        }
+.loader-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+}
 
-        .loader-dot {
-            width: 10px;
-            height: 10px;
-            background-color: #007bff; /* CLSU Blue */
-            border-radius: 50%;
-            margin: 0 5px;
-            animation: bounce 1.4s infinite ease-in-out both;
-        }
+.loader-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #007bff; /* CLSU Blue */
+    border-radius: 50%;
+    margin: 0 5px;
+    animation: bounce 1.4s infinite ease-in-out both;
+}
 
-        .loader-dot:nth-child(1) { animation-delay: -0.32s; }
-        .loader-dot:nth-child(2) { animation-delay: -0.16s; }
-        .loader-dot:nth-child(3) { animation-delay: 0s; }
+.loader-dot:nth-child(1) {
+    animation-delay: -0.32s;
+}
+.loader-dot:nth-child(2) {
+    animation-delay: -0.16s;
+}
+.loader-dot:nth-child(3) {
+    animation-delay: 0s;
+}
 
-        @keyframes zoom-fade-in {
-            from {
-                opacity: 0;
-                transform: scale(0.8);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
+@keyframes zoom-fade-in {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
 
-        @keyframes bounce {
-            0%, 80%, 100% {
-                transform: scale(0);
-            }
-            40% {
-                transform: scale(1.0);
-            }
-        }
+@keyframes bounce {
+    0%,
+    80%,
+    100% {
+        transform: scale(0);
+    }
+    40% {
+        transform: scale(1);
+    }
+}
 
 /* --- REGISTRATION FORM STYLES --- */
 .registration-container {
@@ -1058,6 +1067,127 @@ body.sidebar-open .overlay {
     transform: translateY(-25px) scale(0.9);
     pointer-events: none;
 }
+/* Register Button Styles */
+.register-btn {
+    background: linear-gradient(135deg, #4ad295, #2eb872);
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(46, 184, 114, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.register-btn i {
+    font-size: 16px;
+}
+
+.register-btn:hover {
+    background: linear-gradient(135deg, #3ec987, #27a962);
+    box-shadow: 0 6px 14px rgba(46, 184, 114, 0.4);
+    transform: translateY(-2px);
+}
+
+.register-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 8px rgba(46, 184, 114, 0.3);
+}
+
+.register-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(46, 184, 114, 0.3);
+}
+
+/* Cancel Button Styles */
+.cancel-btn {
+  background: linear-gradient(135deg, #adb5bd, #6c757d);
+  color: #ffffff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(108, 117, 125, 0.25);
+}
+
+.cancel-btn:hover {
+  background: linear-gradient(135deg, #9aa2a9, #5c646b);
+  box-shadow: 0 6px 14px rgba(108, 117, 125, 0.4);
+  transform: translateY(-2px);
+}
+
+.cancel-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 3px 8px rgba(108, 117, 125, 0.3);
+}
+
+/* ---- Save Button ---- */
+.save-btn {
+  background: linear-gradient(135deg, #5ec5ff, #007bff);
+  color: #ffffff;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
+}
+
+.save-btn:hover {
+  background: linear-gradient(135deg, #4eb3f1, #006ae3);
+  box-shadow: 0 6px 14px rgba(0, 123, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.save-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+}
+
+/* Close Button Styles */
+/* ---- Custom Close Button ---- */
+.custom-close-btn {
+  background-color: #f1f3f5;
+  border: none;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  opacity: 1;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.custom-close-btn:hover {
+  background-color: #dee2e6;
+  transform: scale(1.05);
+}
+
+.custom-close-btn:active {
+  background-color: #ced4da;
+  transform: scale(0.95);
+}
+
+.custom-close-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+/* Focus effects for both */
+.cancel-btn:focus,
+.save-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
 
 /* Checkbox and Radio Button Styles */
 .form-check {
@@ -1086,7 +1216,7 @@ body.sidebar-open .overlay {
 }
 
 .form-check-input:checked::before {
-    content: '\2713'; /* Checkmark character */
+    content: "\2713"; /* Checkmark character */
     font-size: 14px;
     color: #fff;
     position: absolute;
@@ -1100,7 +1230,7 @@ body.sidebar-open .overlay {
 }
 
 .form-check-input[type="radio"]:checked::before {
-    content: '';
+    content: "";
     width: 10px;
     height: 10px;
     background-color: #fff;
@@ -1175,78 +1305,118 @@ body.sidebar-open .overlay {
 
 /* Loading Overlay */
 #loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.9);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1050;
-            transition: opacity 0.3s ease-in-out;
-            opacity: 0;
-        }
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1050;
+    transition: opacity 0.3s ease-in-out;
+    opacity: 0;
+}
 
-        #loading-overlay.visible {
-            display: flex;
-            opacity: 1;
-        }
+#loading-overlay.visible {
+    display: flex;
+    opacity: 1;
+}
 
-        .clsu-loader-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-family: 'Poppins', sans-serif;
-            color: #444;
-        }
+.clsu-loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: "Poppins", sans-serif;
+    color: #444;
+}
 
-        .clsu-loader-logo {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 20px;
-            animation: zoom-fade-in 1s ease-out forwards;
-        }
+.clsu-loader-logo {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+    animation: zoom-fade-in 1s ease-out forwards;
+}
 
-        .loader-dots {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 20px;
-        }
+.loader-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+}
 
-        .loader-dot {
-            width: 10px;
-            height: 10px;
-            background-color: #007bff; /* CLSU Blue */
-            border-radius: 50%;
-            margin: 0 5px;
-            animation: bounce 1.4s infinite ease-in-out both;
-        }
+.loader-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #007bff; /* CLSU Blue */
+    border-radius: 50%;
+    margin: 0 5px;
+    animation: bounce 1.4s infinite ease-in-out both;
+}
 
-        .loader-dot:nth-child(1) { animation-delay: -0.32s; }
-        .loader-dot:nth-child(2) { animation-delay: -0.16s; }
-        .loader-dot:nth-child(3) { animation-delay: 0s; }
+.loader-dot:nth-child(1) {
+    animation-delay: -0.32s;
+}
+.loader-dot:nth-child(2) {
+    animation-deslay: -0.16s;
+}
+.loader-dot:nth-child(3) {
+    animation-delay: 0s;
+}
 
-        @keyframes zoom-fade-in {
-            from {
-                opacity: 0;
-                transform: scale(0.8);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
+@keyframes zoom-fade-in {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
 
-        @keyframes bounce {
-            0%, 80%, 100% {
-                transform: scale(0);
-            }
-            40% {
-                transform: scale(1.0);
-            }
-        }
+@keyframes bounce {
+    0%,
+    80%,
+    100% {
+        transform: scale(0);
+    }
+    40% {
+        transform: scale(1);
+    }
+}
+/* End of Registration Form Styles */
+
+/* UPDATE STYLES */
+#edit-btn {
+    background: linear-gradient(135deg, #5ec5ff, #007bff);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
+    letter-spacing: 0.3px;
+}
+
+#edit-btn:hover {
+    background: linear-gradient(135deg, #4eb3f1, #006ae3);
+    box-shadow: 0 6px 14px rgba(0, 123, 255, 0.4);
+    transform: translateY(-2px);
+}
+
+#edit-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+}
+
+#edit-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
+}

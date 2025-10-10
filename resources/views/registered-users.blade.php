@@ -73,7 +73,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="card-title mb-0">Registered Users</h5>
-                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                <button type="button" class="register-btn" data-bs-toggle="modal" data-bs-target="#registerModal">
                                     <i class="fas fa-plus-circle me-1"></i> Register User
                                 </button>
                             </div>
@@ -121,7 +121,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="registerModalLabel">Register New User</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close custom-close-btn" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="registerForm">
@@ -167,7 +167,7 @@
                                 </select>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 mt-3">Register</button>
+                        <button type="submit" class="register-btn w-100 mt-3">Register</button>
                     </form>
                 </div>
             </div>
@@ -181,7 +181,7 @@
                 <form id="editForm">
                     <div class="modal-header">
                         <h5 class="modal-title" id="editModalLabel">Edit Registered User</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close custom-close-btn" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
@@ -228,8 +228,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="cancel-btn" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="save-btn">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -336,16 +336,13 @@
                 <td>${user.dept_institution || ''}</td>
                 <td>${user.course || ''}</td>
                 <td>
-                    <button class="btn btn-sm btn-info edit-btn" data-bs-toggle="modal" data-bs-target="#editModal" 
+                    <button id="edit-btn" class="btn btn-sm btn-info edit-btn" data-bs-toggle="modal" data-bs-target="#editModal" 
                         data-uid="${user.uid}"
                         data-name="${user.name}"
                         data-user_type="${user.user_type}"
                         data-dept_institution="${user.dept_institution || ''}"
                         data-course="${user.course || ''}">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button class="btn btn-sm btn-danger delete-btn" data-uid="${user.uid}">
-                        <i class="fas fa-trash"></i>
+                        Update
                     </button>
                 </td>`;
                 userTableBody.appendChild(row);
@@ -504,41 +501,6 @@
 
         // --- Attach edit + delete actions ---
         function attachActionEvents() {
-            // DELETE
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    const uid = btn.dataset.uid;
-                    Swal.fire({
-                        title: "Are you sure?",
-                        text: "This user will be permanently deleted.",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonColor: "#d33",
-                        cancelButtonColor: "#3085d6",
-                        confirmButtonText: "Yes, delete it!"
-                    }).then(async (result) => {
-                        if (result.isConfirmed) {
-                            showLoader();
-                            try {
-                                const res = await fetch(`/api/registered-users/${uid}`, {
-                                    method: "DELETE",
-                                    headers: {
-                                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-                                        "Accept": "application/json"
-                                    }
-                                });
-                                if (!res.ok) throw new Error("Delete failed");
-                                Swal.fire("Deleted!", "User has been deleted.", "success");
-                                fetchUsers(currentPage, searchQuery);
-                            } catch (err) {
-                                Swal.fire("Error", "Failed to delete user.", "error");
-                                hideLoader();
-                            }
-                        }
-                    });
-                });
-            });
-            // Save edits
             // Save edits
 const editForm = document.getElementById("editForm");
 if (editForm) {
