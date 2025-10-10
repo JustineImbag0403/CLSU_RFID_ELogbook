@@ -16,17 +16,6 @@
 </head>
 
 <body>
-    <div id="loading-overlay">
-        <div class="clsu-loader-container">
-            <img src="{{ asset('images/clsu.png') }}" alt="CLSU Logo" class="clsu-loader-logo">
-            <div class="loader-dots">
-                <div class="loader-dot"></div>
-                <div class="loader-dot"></div>
-                <div class="loader-dot"></div>
-            </div>
-        </div>
-    </div>
-</div>
     <div class="dashboard-layout">
         <nav class="sidebar" id="sidebar">
             <div class="logo-placeholder">
@@ -41,11 +30,11 @@
                     <i class="fas fa-list me-2"></i>
                     <span class="sidebar-text">Logs and Reports</span>
                 </a>
-                <a href="{{ route('registered-users') }}" class="sidebar-menu-item" data-tooltip="Registered Users">
+                <a href="{{ route('registered-users') }}" class="sidebar-menu-item active" data-tooltip="Registered Users">
                     <i class="fas fa-users me-2"></i>
                     <span class="sidebar-text">Registered Users</span>
                 </a>
-                <a href="{{ route('login') }}" class="logout sidebar-menu-item" data-tooltip="Logout">
+                <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="logout sidebar-menu-item" data-tooltip="Logout">
                     <i class="fas fa-sign-out-alt me-2"></i>
                     <span class="sidebar-text">Logout</span>
                 </a>
@@ -84,7 +73,7 @@
                                             <th>UID</th>
                                             <th>Name</th>
                                             <th>Type</th>
-                                            <th>College</th>
+                                            <th>Department/Institution</th>
                                             <th>Program</th>
                                             <th>Actions</th>
                                         </tr>
@@ -150,7 +139,7 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="department" class="form-label">College</label>
+                            <label for="department" class="form-label">Department/Institution</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-building"></i></span>
                                 <select class="form-select" id="department" name="dept_institution" required>
@@ -209,16 +198,16 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="editDept" class="form-label">College</label>
+                            <label for="editDept" class="form-label">Department/Institution</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-building"></i></span>
                                 <select class="form-select" id="editDept" name="dept_institution" required>
-                                    <option value="" selected disabled>Select College</option>
+                                    <option value="" selected disabled>Select Department/Institution</option>
                                 </select>
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="editCourse" class="form-label">Program</label>
+                            <label for="editCourse" class="form-label">Program/Course</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-graduation-cap"></i></span>
                                 <select class="form-select" id="editCourse" name="course" required>
@@ -286,23 +275,7 @@
         const previousPageBtn = document.getElementById('previousPage');
         const nextPageBtn = document.getElementById('nextPage');
 
-        // Show/Hide Loader Functions
-        function showLoader() {
-            const overlay = document.getElementById('loading-overlay');
-            if (overlay) {
-                overlay.classList.add('visible');
-            }
-        }
-
-        function hideLoader() {
-            const overlay = document.getElementById('loading-overlay');
-            if (overlay) {
-                overlay.classList.remove('visible');
-            }
-        }
-
         async function fetchUsers(page, search = "") {
-            showLoader();
             try {
                 const response = await fetch(`/api/registered-users?page=${page}&per_page=${perPage}&search=${encodeURIComponent(search)}`);
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
@@ -316,8 +289,6 @@
             } catch (error) {
                 console.error('Error fetching registered users:', error);
                 userTableBody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Failed to load user data.</td></tr>`;
-            } finally {
-                hideLoader();
             }
         }
 
@@ -434,8 +405,8 @@
         // Function to populate the dropdowns
         function populateDropdowns(deptSelect, courseSelect, selectedDept = null, selectedCourse = null) {
             // Clear existing options
-            deptSelect.innerHTML = '<option value="" selected disabled>Select College</option>';
-            courseSelect.innerHTML = '<option value="" selected disabled>Select Program</option>';
+            deptSelect.innerHTML = '<option value="" selected disabled>Select Department/Institution</option>';
+            courseSelect.innerHTML = '<option value="" selected disabled>Select Program/Course</option>';
 
             // Populate Department dropdown
             institutions.forEach(institution => {
@@ -518,7 +489,6 @@
                         confirmButtonText: "Yes, delete it!"
                     }).then(async (result) => {
                         if (result.isConfirmed) {
-                            showLoader();
                             try {
                                 const res = await fetch(`/api/registered-users/${uid}`, {
                                     method: "DELETE",
@@ -532,75 +502,48 @@
                                 fetchUsers(currentPage, searchQuery);
                             } catch (err) {
                                 Swal.fire("Error", "Failed to delete user.", "error");
-                                hideLoader();
                             }
                         }
                     });
                 });
             });
             // Save edits
-            // Save edits
-const editForm = document.getElementById("editForm");
-if (editForm) {
-    editForm.addEventListener("submit", async function(e) {
-        e.preventDefault();
-
-        // Show SweetAlert confirmation before proceeding
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you want to save these changes?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, save it!'
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                showLoader();
-                const uid = document.getElementById("editUid").value;
-                const payload = {
-                    uid: document.getElementById("editUid").value,
-                    name: document.getElementById("editName").value,
-                    user_type: document.getElementById("editUserType").value,
-                    dept_institution: document.getElementById("editDept").value,
-                    course: document.getElementById("editCourse").value
-                };
-
-                try {
-                    const res = await fetch(`/api/registered-users/${uid}`, {
-                        method: "PUT",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-                            "Accept": "application/json"
-                        },
-                        body: JSON.stringify(payload)
-                    });
-
-                    // Check the HTTP status first
-                    if (!res.ok) {
-                        const errorData = await res.json();
-                        const errorMsg = errorData.message || "Failed to update user. Please check your inputs.";
-                        Swal.fire("Error", errorMsg, "error");
-                        return;
+            const editForm = document.getElementById("editForm");
+            if (editForm) {
+                editForm.addEventListener("submit", async function(e) {
+                    e.preventDefault();
+                    const uid = document.getElementById("editUid").value;
+                    const payload = {
+                        uid: document.getElementById("editUid").value,
+                        name: document.getElementById("editName").value,
+                        user_type: document.getElementById("editUserType").value,
+                        dept_institution: document.getElementById("editDept").value,
+                        course: document.getElementById("editCourse").value
+                    };
+                    try {
+                        const res = await fetch(`/api/registered-users/${uid}`, {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+                                "Accept": "application/json"
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            const errorMsg = data.message || "Failed to update user.";
+                            Swal.fire("Error", errorMsg, "error");
+                            return;
+                        }
+                        Swal.fire("Updated!", "User has been updated.", "success");
+                        bootstrap.Modal.getInstance(editModal).hide();
+                        fetchUsers(currentPage, searchQuery);
+                    } catch (err) {
+                        Swal.fire("Error", "Failed to update user.", "error");
                     }
-
-                    // If the response is successful, show success message and refresh
-                    Swal.fire("Updated!", "User has been updated.", "success");
-                    bootstrap.Modal.getInstance(editModal).hide();
-                    fetchUsers(currentPage, searchQuery);
-
-                } catch (err) {
-                    // This catches network errors, etc.
-                    console.error("Update error:", err);
-                    Swal.fire("Error", "An unexpected error occurred. Please try again.", "error");
-                } finally {
-                    hideLoader();
-                }
+                });
             }
-        });
-    });
-}
         }
 
         // --- REGISTER NEW USER ---
@@ -610,7 +553,7 @@ if (editForm) {
         if (registerForm) {
             registerForm.addEventListener("submit", async function(e) {
                 e.preventDefault();
-                showLoader();
+
                 const payload = {
                     uid: document.getElementById("uid").value,
                     name: document.getElementById("name").value,
@@ -645,8 +588,6 @@ if (editForm) {
                 } catch (err) {
                     console.error("Registration error:", err);
                     Swal.fire("Error", "An unexpected error occurred. Please try again.", "error");
-                } finally {
-                    hideLoader();
                 }
             });
         }
