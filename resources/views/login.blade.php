@@ -66,10 +66,6 @@
                             <i class="fas fa-sign-in-alt me-2"></i> Login
                         </button>
                     </div>
-
-                    <div class="register-link">
-                        Don't have an account? <a href="{{ route('signup') }}">Register here</a> {{-- Use route() helper for "Register here" --}}
-                    </div>
                 </form>
             </div>
         </div>

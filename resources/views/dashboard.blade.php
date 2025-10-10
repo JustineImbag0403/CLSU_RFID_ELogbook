@@ -18,6 +18,17 @@
 </head>
 
 <body>
+    <div id="loading-overlay">
+        <div class="clsu-loader-container">
+            <img src="{{ asset('images/clsu.png') }}" alt="CLSU Logo" class="clsu-loader-logo">
+            <div class="loader-dots">
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+                <div class="loader-dot"></div>
+            </div>
+        </div>
+    </div>
+
     <div class="dashboard-layout">
         <nav class="sidebar" id="sidebar">
             <div class="logo-placeholder">
@@ -120,237 +131,270 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const sidebar = document.getElementById('sidebar');
-const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
-const body = document.body;
+        const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+        const body = document.body;
 
-sidebarToggleBtn.addEventListener('click', () => {
-    if (window.innerWidth > 991) {
-        sidebar.classList.toggle('collapsed');
-    } else {
-        sidebar.classList.toggle('show');
-        body.classList.toggle('sidebar-open');
-    }
-});
+        sidebarToggleBtn.addEventListener('click', () => {
+            if (window.innerWidth > 991) {
+                sidebar.classList.toggle('collapsed');
+            } else {
+                sidebar.classList.toggle('show');
+                body.classList.toggle('sidebar-open');
+            }
+        });
 
-document.addEventListener('click', function(event) {
-    if (window.innerWidth <= 991 && sidebar.classList.contains('show') &&
-        !sidebar.contains(event.target) && !sidebarToggleBtn.contains(event.target)) {
-        sidebar.classList.remove('show');
-        body.classList.remove('sidebar-open');
-    }
-});
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth <= 991 && sidebar.classList.contains('show') &&
+                !sidebar.contains(event.target) && !sidebarToggleBtn.contains(event.target)) {
+                sidebar.classList.remove('show');
+                body.classList.remove('sidebar-open');
+            }
+        });
 
-const programSelect = document.getElementById('program');
-const departmentSelect = document.getElementById('department');
+        const programSelect = document.getElementById('program');
+        const departmentSelect = document.getElementById('department');
 
-let chartDatasetVisibility = {};
-let chartManuallyFiltered = false;
+        let chartDatasetVisibility = {};
+        let chartManuallyFiltered = false;
 
-let lastDisplayedLogs = [];
-const MAX_RECORDS = 5;
+        let lastDisplayedLogs = [];
+        const MAX_RECORDS = 5;
 
-async function fetchDashboardData(preserveChartVisibility = false) {
-    try {
-        const statsResponse = await fetch('/api/dashboard-stats');
-        const statsData = await statsResponse.json();
-        document.getElementById('activeUsers').textContent = statsData.totalUsers;
-        document.getElementById('totalLogs').textContent = statsData.totalLogs;
-
-        const logsResponse = await fetch('/api/recent-logs');
-        const logsData = await logsResponse.json();
-
-        const recentLogs = logsData
-            .sort((a, b) => {
-                const dateA = new Date(a.date + ' ' + (a.time_in || '00:00:00'));
-                const dateB = new Date(b.date + ' ' + (b.time_in || '00:00:00'));
-                return dateB - dateA;
-            })
-            .slice(0, MAX_RECORDS);
-
-        const currentLogsString = JSON.stringify(recentLogs);
-        const lastLogsString = JSON.stringify(lastDisplayedLogs);
-
-        if (currentLogsString !== lastLogsString) {
-            updateRecentLogsTable(recentLogs);
-            lastDisplayedLogs = [...recentLogs];
+        // Show/Hide Loader Functions
+        function showLoader() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('visible');
         }
 
-        if (!chartManuallyFiltered || preserveChartVisibility) {
-            const selectedDate = datePicker.value;
-            updateChartByDate(selectedDate, preserveChartVisibility, true);
+        function hideLoader() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.remove('visible');
         }
 
-    } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-    }
-}
+        // Get all sidebar links
+        const sidebarLinks = document.querySelectorAll('.sidebar-menu-item');
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', (event) => {
+                showLoader();
+                // The loader will be hidden when the new page loads
+            });
+        });
+        
+        async function fetchDashboardData(preserveChartVisibility = false) {
+            try {
+                const statsResponse = await fetch('/api/dashboard-stats');
+                const statsData = await statsResponse.json();
+                document.getElementById('activeUsers').textContent = statsData.totalUsers;
+                document.getElementById('totalLogs').textContent = statsData.totalLogs;
 
-function updateRecentLogsTable(logs) {
-    const logBody = document.getElementById('logTableBody');
-    logBody.innerHTML = '';
+                const logsResponse = await fetch('/api/recent-logs');
+                const logsData = await logsResponse.json();
 
-    logs.forEach((log, index) => {
-        const row = document.createElement('tr');
+                const recentLogs = logsData
+                    .sort((a, b) => {
+                        const dateA = new Date(a.date + ' ' + (a.time_in || '00:00:00'));
+                        const dateB = new Date(b.date + ' ' + (b.time_in || '00:00:00'));
+                        return dateB - dateA;
+                    })
+                    .slice(0, MAX_RECORDS);
 
-        if (index === 0) {
-            row.style.animation = 'fadeIn 0.5s ease-in';
+                const currentLogsString = JSON.stringify(recentLogs);
+                const lastLogsString = JSON.stringify(lastDisplayedLogs);
+
+                if (currentLogsString !== lastLogsString) {
+                    updateRecentLogsTable(recentLogs);
+                    lastDisplayedLogs = [...recentLogs];
+                }
+
+                if (!chartManuallyFiltered || preserveChartVisibility) {
+                    const selectedDate = datePicker.value;
+                    await updateChartByDate(selectedDate, preserveChartVisibility, true);
+                }
+
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+            }
         }
 
-        row.innerHTML = `
-            <td>${index + 1}</td>
-            <td>${log.user_id}</td>
-            <td>${log.name}</td>
-            <td>${log.course || ''}</td>
-            <td>${log.dept_institution}</td>
-            <td>${log.time_in || ''}</td>
-            <td>${log.time_out || ''}</td>
-            <td>${log.date}</td>
-            <td>${log.purpose || ''}</td>
-            <td>${log.facility_name}</td>
-        `;
-        logBody.appendChild(row);
-    });
+        function updateRecentLogsTable(logs) {
+            const logBody = document.getElementById('logTableBody');
+            logBody.innerHTML = '';
 
-    if (logs.length === 0) {
-        logBody.innerHTML = `
-            <tr>
-                <td colspan="10" class="text-center text-muted">No recent logs available</td>
-            </tr>
-        `;
-    }
-}
+            logs.forEach((log, index) => {
+                const row = document.createElement('tr');
 
-const hours = ["06 am", "07 am", "08 am", "09 am", "10 am", "11 am", "12 nn",
-    "01 pm", "02 pm", "03 pm", "04 pm", "05 pm", "06 pm", "07 pm", "08 pm", "09 pm", "10 pm", "11 pm", "12 mn"
-];
-const facilityColors = ['rgba(75,192,192,1)', 'rgba(255,99,132,1)', 'rgba(54,162,235,1)', 'rgba(255, 206, 86, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)'];
+                if (index === 0) {
+                    row.style.animation = 'fadeIn 0.5s ease-in';
+                }
 
-const ctx = document.getElementById('entryChart').getContext('2d');
-let chart = new Chart(ctx, {
-    type: 'line',
-    data: {
-        labels: hours,
-        datasets: []
-    },
-    options: {
-        responsive: true,
-        plugins: {
-            legend: {
-                display: true,
-                onClick: function(e, legendItem, legend) {
-                    chartManuallyFiltered = true;
-                    const index = legendItem.datasetIndex;
-                    const ci = legend.chart;
-                    if (ci.isDatasetVisible(index)) {
-                        ci.hide(index);
-                        legendItem.hidden = true;
-                        chartDatasetVisibility[legendItem.text] = false;
-                    } else {
-                        ci.show(index);
-                        legendItem.hidden = false;
-                        chartDatasetVisibility[legendItem.text] = true;
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${log.user_id}</td>
+                    <td>${log.name}</td>
+                    <td>${log.course || ''}</td>
+                    <td>${log.dept_institution}</td>
+                    <td>${log.time_in || ''}</td>
+                    <td>${log.time_out || ''}</td>
+                    <td>${log.date}</td>
+                    <td>${log.purpose || ''}</td>
+                    <td>${log.facility_name}</td>
+                `;
+                logBody.appendChild(row);
+            });
+
+            if (logs.length === 0) {
+                logBody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">No recent logs available</td>
+                    </tr>
+                `;
+            }
+        }
+
+        const hours = ["06 am", "07 am", "08 am", "09 am", "10 am", "11 am", "12 nn",
+            "01 pm", "02 pm", "03 pm", "04 pm", "05 pm", "06 pm", "07 pm", "08 pm", "09 pm", "10 pm", "11 pm", "12 mn"
+        ];
+        const facilityColors = ['rgba(75,192,192,1)', 'rgba(255,99,132,1)', 'rgba(54,162,235,1)', 'rgba(255, 206, 86, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)'];
+
+        const ctx = document.getElementById('entryChart').getContext('2d');
+        let chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: hours,
+                datasets: []
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        onClick: function(e, legendItem, legend) {
+                            chartManuallyFiltered = true;
+                            const index = legendItem.datasetIndex;
+                            const ci = legend.chart;
+                            if (ci.isDatasetVisible(index)) {
+                                ci.hide(index);
+                                legendItem.hidden = true;
+                                chartDatasetVisibility[legendItem.text] = false;
+                            } else {
+                                ci.show(index);
+                                legendItem.hidden = false;
+                                chartDatasetVisibility[legendItem.text] = true;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Number of Entries"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Hour"
+                        }
                     }
                 }
             }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                title: {
-                    display: true,
-                    text: "Number of Entries"
-                }
-            },
-            x: {
-                title: {
-                    display: true,
-                    text: "Hour"
-                }
-            }
-        }
-    }
-});
-
-async function updateChartByDate(selectedDate, preserveVisibility = false, silentUpdate = false) {
-    try {
-        const response = await fetch(`/api/hourly-entries?date=${selectedDate}`);
-        const data = await response.json();
-
-        const newDatasets = data.map((facility, index) => {
-            const dataset = {
-                label: facility.name,
-                data: facility.counts,
-                borderColor: facilityColors[index % facilityColors.length],
-                backgroundColor: facilityColors[index % facilityColors.length].replace('1)', '0.2)'),
-                fill: false,
-                tension: 0.4
-            };
-
-            if (preserveVisibility && chartDatasetVisibility.hasOwnProperty(facility.name)) {
-                dataset.hidden = !chartDatasetVisibility[facility.name];
-            } else if (!preserveVisibility) {
-                chartDatasetVisibility[facility.name] = true;
-            }
-            return dataset;
         });
 
-        chart.data.labels = hours;
-        chart.data.datasets = newDatasets;
+        async function updateChartByDate(selectedDate, preserveVisibility = false, silentUpdate = false) {
+            if (!silentUpdate) {
+                showLoader(); // Show loader for user-initiated filter change
+            }
+            
+            try {
+                const response = await fetch(`/api/hourly-entries?date=${selectedDate}`);
+                const data = await response.json();
 
-        if (silentUpdate) {
-            chart.update('none');
-        } else {
-            chart.update();
+                const newDatasets = data.map((facility, index) => {
+                    const dataset = {
+                        label: facility.name,
+                        data: facility.counts,
+                        borderColor: facilityColors[index % facilityColors.length],
+                        backgroundColor: facilityColors[index % facilityColors.length].replace('1)', '0.2)'),
+                        fill: false,
+                        tension: 0.4
+                    };
+
+                    if (preserveVisibility && chartDatasetVisibility.hasOwnProperty(facility.name)) {
+                        dataset.hidden = !chartDatasetVisibility[facility.name];
+                    } else if (!preserveVisibility) {
+                        chartDatasetVisibility[facility.name] = true;
+                    }
+                    return dataset;
+                });
+
+                chart.data.labels = hours;
+                chart.data.datasets = newDatasets;
+
+                if (silentUpdate) {
+                    chart.update('none');
+                } else {
+                    chart.update();
+                }
+
+            } catch (error) {
+                console.error('Error fetching chart data:', error);
+                chart.data.datasets = [];
+                chart.update('none');
+            } finally {
+                if (!silentUpdate) {
+                    hideLoader(); // Hide loader after user-initiated filter change is complete
+                }
+            }
         }
 
-    } catch (error) {
-        console.error('Error fetching chart data:', error);
-        chart.data.datasets = [];
-        chart.update('none');
-    }
-}
+        const datePicker = document.getElementById('dateFilter');
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const defaultDate = `${year}-${month}-${day}`;
 
-const datePicker = document.getElementById('dateFilter');
-const today = new Date();
-const year = today.getFullYear();
-const month = String(today.getMonth() + 1).padStart(2, '0');
-const day = String(today.getDate()).padStart(2, '0');
-const defaultDate = `${year}-${month}-${day}`;
+        datePicker.value = defaultDate;
 
-datePicker.value = defaultDate;
+        datePicker.addEventListener('change', (e) => {
+            chartManuallyFiltered = false;
+            chartDatasetVisibility = {};
+            updateChartByDate(e.target.value, false, false);
+        });
 
-datePicker.addEventListener('change', (e) => {
-    chartManuallyFiltered = false;
-    chartDatasetVisibility = {};
-    updateChartByDate(e.target.value, false, false);
-});
+        const POLLING_INTERVAL = 5000;
 
-const POLLING_INTERVAL = 5000;
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { 
+                    opacity: 0; 
+                    transform: translateY(-10px); 
+                }
+                to { 
+                    opacity: 1; 
+                    transform: translateY(0); 
+                }
+            }
+            
+            .table tbody tr:first-child {
+                background-color: rgba(40, 167, 69, 0.1) !important;
+            }
+        `;
+        document.head.appendChild(style);
 
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes fadeIn {
-        from { 
-            opacity: 0; 
-            transform: translateY(-10px); 
-        }
-        to { 
-            opacity: 1; 
-            transform: translateY(0); 
-        }
-    }
-    
-    .table tbody tr:first-child {
-        background-color: rgba(40, 167, 69, 0.1) !important;
-    }
-`;
-document.head.appendChild(style);
+        document.addEventListener('DOMContentLoaded', () => {
+            showLoader();
+            fetchDashboardData(true).then(() => {
+                hideLoader();
+            });
+        });
 
-fetchDashboardData(true);
-
-setInterval(() => {
-    fetchDashboardData(true);
-}, POLLING_INTERVAL);
+        setInterval(() => {
+            fetchDashboardData(true);
+        }, POLLING_INTERVAL);
     </script>
 </body>
 
