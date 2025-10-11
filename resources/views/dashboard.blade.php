@@ -12,7 +12,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -57,25 +56,39 @@
         <main class="main-content">
             <div class="header-bar">
                 <button class="sidebar-toggle-btn" id="sidebarToggleBtn"><i class="fas fa-bars"></i></button>
-                <div class="header-title">CLSU Facility Monitoring System</div>
+                <div class="header-title">Dashboard Overview</div>
                 <div class="header-actions d-flex align-items-center">
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-6 col-12">
-                    <div class="card text-bg-primary">
+                    <div class="card stat-card">
                         <div class="card-body">
-                            <h5 class="card-title">Total Number of Registered Facility Users</h5>
-                            <p class="card-text display-5" id="activeUsers">0</p>
+                            <div class="d-flex align-items-center">
+                                <div class="stat-card-icon bg-primary">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="card-title">Registered Facility Users</h5>
+                                    <p class="card-text display-5" id="activeUsers">0</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-12">
-                    <div class="card text-bg-warning">
+                    <div class="card stat-card">
                         <div class="card-body">
-                            <h5 class="card-title">Total Number of Logs</h5>
-                            <p class="card-text display-5" id="totalLogs">0</p>
+                            <div class="d-flex align-items-center">
+                                <div class="stat-card-icon bg-warning">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h5 class="card-title">Overall Logs</h5>
+                                    <p class="card-text display-5" id="totalLogs">0</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -84,25 +97,29 @@
             <div class="row mt-3">
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-end align-items-center mb-3">
-                                <label for="dateFilter" class="form-label me-2 mb-0">Select Date:</label>
-                                <input type="date" id="dateFilter" class="form-control w-auto">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Hourly Entry Count</h5>
+                            <div class="d-flex align-items-center">
+                                <label for="dateFilter" class="form-label me-2 mb-0 small">Date:</label>
+                                <input type="date" id="dateFilter" class="form-control form-control-sm w-auto">
                             </div>
-                            <h5 class="card-title">Hourly Entry Count Per Facility</h5>
+                        </div>
+                        <div class="card-body">
                             <canvas id="entryChart" height="150"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
+            
             <div class="row mt-4">
                 <div class="col-12">
                     <div class="card">
+                         <div class="card-header">
+                            <h5 class="card-title mb-0">Recent Log Records</h5>
+                        </div>
                         <div class="card-body">
-                            <h5 class="card-title">Recent Log Records</h5>
                             <div class="table-responsive">
-                                <table class="table table-striped table-bordered">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -224,7 +241,8 @@
                 const row = document.createElement('tr');
 
                 if (index === 0) {
-                    row.style.animation = 'fadeIn 0.5s ease-in';
+                    // This class will be targeted by CSS for the animation
+                    row.classList.add('new-log-entry');
                 }
 
                 row.innerHTML = `
@@ -268,6 +286,7 @@
                 plugins: {
                     legend: {
                         display: true,
+                        position: 'top',
                         onClick: function(e, legendItem, legend) {
                             chartManuallyFiltered = true;
                             const index = legendItem.datasetIndex;
@@ -290,12 +309,18 @@
                         title: {
                             display: true,
                             text: "Number of Entries"
+                        },
+                        grid: {
+                            color: '#eef0f2' // Softer grid lines
                         }
                     },
                     x: {
                         title: {
                             display: true,
                             text: "Hour"
+                        },
+                        grid: {
+                            display: false // Hide vertical grid lines for a cleaner look
                         }
                     }
                 }
@@ -365,25 +390,6 @@
         });
 
         const POLLING_INTERVAL = 5000;
-
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes fadeIn {
-                from { 
-                    opacity: 0; 
-                    transform: translateY(-10px); 
-                }
-                to { 
-                    opacity: 1; 
-                    transform: translateY(0); 
-                }
-            }
-            
-            .table tbody tr:first-child {
-                background-color: rgba(40, 167, 69, 0.1) !important;
-            }
-        `;
-        document.head.appendChild(style);
 
         document.addEventListener('DOMContentLoaded', () => {
             showLoader();
