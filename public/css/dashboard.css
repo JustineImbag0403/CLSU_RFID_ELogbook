@@ -77,36 +77,6 @@ body {
     isolation: isolate;
 }
 
-/* View All Logs Button */
-.view-btn {
-    background: linear-gradient(135deg, #5ec5ff, #007bff);
-    color: #ffffff;
-    border: none;
-    padding: 8px 18px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.25);
-    letter-spacing: 0.3px;
-}
-.view-btn:hover {
-    background: linear-gradient(135deg, #4eb3f1, #006ae3);
-    box-shadow: 0 6px 14px rgba(0, 123, 255, 0.4);
-    transform: translateY(-2px);
-}
-
-.view-btn:active {
-    transform: scale(0.97);
-    box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
-}
-
-.view-btn:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
-}
-
 /* --- ENHANCED CARD STYLES --- */
 .card {
     background-color: var(--card-bg);
