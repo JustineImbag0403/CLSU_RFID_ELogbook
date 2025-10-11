@@ -19,68 +19,74 @@ body {
     isolation: isolate;
 }
 
-/* Card Styles */
+/* --- ENHANCED CARD STYLES --- */
 .card {
-    background-color: #ffffff;
-    border-radius: 16px; /* Slightly larger radius for a softer look */
-    /* Enhanced shadow for more depth and a floating effect */
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
-    margin-bottom: 2rem;
-    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-        box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    border: 1px solid #e2e8f0; /* Subtle border for definition */
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--shadow-light);
+    margin-bottom: var(--spacing-md);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border-light);
     overflow: hidden;
 }
 
 .card:hover {
-    transform: translateY(-10px);
-    /* More pronounced hover shadow */
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.08);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px var(--shadow-medium);
 }
 
-/* Table Styles */
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 0.95rem; /* Slightly larger for better readability */
-    color: #1e293b;
-    background-color: #ffffff;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+.card-header {
+    background-color: #fbfcfc;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-table th,
-table td {
-    padding: 18px 24px; /* More padding for a less cramped feel */
-    border-bottom: 1px solid #e2e8f0;
-    text-align: left;
-}
-
-table th {
-    background-color: #f8fafc;
+.card-header .card-title {
     font-weight: 600;
-    color: #4a5568;
+    color: var(--clsu-dark-text);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* --- ENHANCED TABLE STYLES --- */
+.table {
+    border-collapse: collapse;
+    color: var(--clsu-dark-text);
+}
+.table thead th {
+    background-color: transparent;
+    border-bottom: 2px solid var(--border-dark);
+    font-weight: 600;
+    color: #555;
     text-transform: uppercase;
-    letter-spacing: 0.7px;
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    letter-spacing: 0.5px;
+    font-size: 0.8rem;
+    padding: 1rem;
 }
-
-/* Remove bottom border from last row */
-table tbody tr:last-child td {
-    border-bottom: none;
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.9rem;
 }
-
-table tbody tr:hover {
+.table.table-hover tbody tr:hover {
     background-color: #f8f9fa;
-    transition: background-color 0.2s ease-in-out;
-    transform: scale(1.01); /* Subtle row hover effect */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    position: relative;
-    z-index: 2;
+}
+@keyframes fadeInHighlight {
+    from {
+        background-color: rgba(40, 167, 69, 0.2);
+    }
+    to {
+        background-color: transparent;
+    }
+}
+.new-log-entry {
+    animation: fadeInHighlight 1.5s ease-out;
 }
 
 /* Sidebar Styles */

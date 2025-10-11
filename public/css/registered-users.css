@@ -78,29 +78,38 @@ body {
     /* Ensures stacking context for sidebar, header */
 }
 
-/* Card Styles */
+/* --- ENHANCED CARD STYLES --- */
 .card {
     background-color: var(--card-bg);
     border-radius: 12px;
-    box-shadow: 0 6px 18px var(--shadow-light);
-    margin-bottom: var(--spacing-lg); /* Consistent bottom margin */
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-        box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    border: none;
+    box-shadow: 0 4px 12px var(--shadow-light);
+    margin-bottom: var(--spacing-md);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border-light);
     overflow: hidden;
-    position: relative; /* For potential absolute children */
 }
 
 .card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 28px var(--shadow-medium);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px var(--shadow-medium);
 }
 
-/* Add a subtle animation to card content on load if desired (requires JS to add a class, e.g., .card.animate-in) */
-.card.animate-in {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInSlideUp 0.6s ease-out forwards;
+.card-header {
+    background-color: #fbfcfc;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header .card-title {
+    font-weight: 600;
+    color: var(--clsu-dark-text);
+}
+
+.card-body {
+    padding: 1.5rem;
 }
 
 @keyframes fadeInSlideUp {
@@ -114,38 +123,30 @@ body {
     }
 }
 
-/* Table Styles */
-table {
-    width: 100%;
+/* --- ENHANCED TABLE STYLES --- */
+.table {
     border-collapse: collapse;
-    font-size: var(--font-size-base);
     color: var(--clsu-dark-text);
 }
-
-table th,
-table td {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border-light);
-    text-align: left;
-}
-
-table th {
-    background-color: #f8f9fa;
+.table thead th {
+    background-color: transparent;
+    border-bottom: 2px solid var(--border-dark);
     font-weight: 600;
     color: #555;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    position: sticky; /* Sticky table headers */
-    top: 0;
-    z-index: 1;
+    font-size: 0.8rem;
+    padding: 1rem;
 }
-
-table tbody tr:hover {
-    background-color: #f5f5f5;
-    transition: background-color 0.2s ease-in-out;
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.9rem;
 }
-
-/* Sidebar Styles */
+.table.table-hover tbody tr:hover {
+    background-color: #f8f9fa;
+}
 /* Sidebar Styles */
 .sidebar {
     height: 100vh;

@@ -161,6 +161,7 @@ body {
 .table.table-hover tbody tr:hover {
     background-color: #f8f9fa;
 }
+
 @keyframes fadeInHighlight {
     from {
         background-color: rgba(40, 167, 69, 0.2);
