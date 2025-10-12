@@ -56,7 +56,7 @@
         <main class="main-content">
             <div class="header-bar">
                 <button class="sidebar-toggle-btn" id="sidebarToggleBtn"><i class="fas fa-bars"></i></button>
-                <div class="header-title">Dashboard Overview</div>
+                <div class="header-title">CLSU Facility Monitoring System</div>
                 <div class="header-actions d-flex align-items-center">
                 </div>
             </div>

@@ -1342,7 +1342,10 @@
 
         // --- Event Listeners for UI interaction (placed here for DOM safety) ---
         document.getElementById('searchButton').addEventListener('click', () => {
-            const searchBar = document.getElementById('searchBar');
+            // ## FIX STARTS HERE ##
+            // The script was incorrectly looking for 'searchBar'. It should be 'searchInput'.
+            const searchBar = document.getElementById('searchInput'); //
+            // ## FIX ENDS HERE ##
             searchBar.classList.toggle('show');
             if (searchBar.classList.contains('show')) {
                 document.getElementById('searchInput').focus();
@@ -1382,7 +1385,7 @@
         document.addEventListener('click', function(event) {
             const sidebar = document.getElementById('sidebar');
             const toggleButton = document.getElementById('sidebarToggleBtn');
-            const searchBar = document.getElementById('searchBar');
+            const searchInput = document.getElementById('searchInput');
             const searchButton = document.getElementById('searchButton');
             const body = document.body;
 
