@@ -62,8 +62,8 @@
                     </div>
 
                     <div class="d-grid mb-3">
-                        <button type="submit" class="btn btn-login">
-                            <i class="fas fa-sign-in-alt me-2"></i> Login
+                        <button type="submit" class="btn-login">
+                            Login
                         </button>
                     </div>
                 </form>

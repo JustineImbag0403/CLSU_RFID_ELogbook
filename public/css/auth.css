@@ -197,7 +197,7 @@ small.text-white {
 }
 
 .forgot-link a {
-    color: var(--clsu-medium-green);
+    color: var(--clsu-light-text);
     text-decoration: none;
     font-size: 1.05rem;
     font-weight: 500;
@@ -217,7 +217,7 @@ small.text-white {
     border-radius: 15px;
     font-weight: 700;
     width: 100%;
-    padding: 16px;
+    padding: 9px;
     background: linear-gradient(45deg,
             var(--clsu-dark-green),
             var(--clsu-medium-green));
