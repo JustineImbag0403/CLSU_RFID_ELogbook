@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'Login Page | CLIRDEC Facility Monitoring')
+@section('title', 'Login Page | CLSU Facility Monitoring')
 {{-- No changes here --}}
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
@@ -12,7 +12,7 @@
                 <div class="text-center mb-4">
                     {{-- Use asset() helper for images --}}
                     <img src="{{ asset('images/clsu.png') }}" alt="CLSU Logo" width="80" class="mb-2">
-                    <h5 style="color: #fff;">CLIRDEC Facility Monitoring System</h5>
+                    <h5 style="color: #fff;">CLSU Facility Monitoring System</h5>
                 </div>
 
                 {{-- Use Blade's conditional statements for session messages --}}
