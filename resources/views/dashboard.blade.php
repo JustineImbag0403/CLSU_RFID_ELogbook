@@ -104,8 +104,8 @@
                                 <input type="date" id="dateFilter" class="form-control form-control-sm w-auto">
                             </div>
                         </div>
-                        <div class="card-body">
-                            <canvas id="entryChart" height="150"></canvas>
+                        <div class="card-body chart-container">
+                             <canvas id="entryChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -158,6 +158,12 @@
                 sidebar.classList.toggle('show');
                 body.classList.toggle('sidebar-open');
             }
+            
+            setTimeout(() => {
+                if (chart) {
+                    chart.resize();
+                }
+            }, 500);
         });
 
         document.addEventListener('click', function(event) {
@@ -193,7 +199,6 @@
         sidebarLinks.forEach(link => {
             link.addEventListener('click', (event) => {
                 showLoader();
-                // The loader will be hidden when the new page loads
             });
         });
         
@@ -241,7 +246,6 @@
                 const row = document.createElement('tr');
 
                 if (index === 0) {
-                    // This class will be targeted by CSS for the animation
                     row.classList.add('new-log-entry');
                 }
 
@@ -283,6 +287,7 @@
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         display: true,
@@ -311,7 +316,7 @@
                             text: "Number of Entries"
                         },
                         grid: {
-                            color: '#eef0f2' // Softer grid lines
+                            color: '#eef0f2'
                         }
                     },
                     x: {
@@ -320,7 +325,7 @@
                             text: "Hour"
                         },
                         grid: {
-                            display: false // Hide vertical grid lines for a cleaner look
+                            display: false
                         }
                     }
                 }
@@ -329,7 +334,7 @@
 
         async function updateChartByDate(selectedDate, preserveVisibility = false, silentUpdate = false) {
             if (!silentUpdate) {
-                showLoader(); // Show loader for user-initiated filter change
+                showLoader();
             }
             
             try {
@@ -369,7 +374,7 @@
                 chart.update('none');
             } finally {
                 if (!silentUpdate) {
-                    hideLoader(); // Hide loader after user-initiated filter change is complete
+                    hideLoader();
                 }
             }
         }

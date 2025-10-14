@@ -375,6 +375,12 @@ body {
     color: #333;
 }
 
+/* --- CHART STYLES --- */
+.chart-container {
+    position: relative;
+    height: 300px; /* Default height for smaller screens */
+}
+
 /* Media Queries (Largely Unchanged) */
 @media (max-width: 991px) {
     .sidebar {
@@ -414,6 +420,13 @@ body {
     }
 }
 
+/* FIX: Increase chart height on desktop screens */
+@media (min-width: 992px) {
+    .chart-container {
+        height: 400px; 
+    }
+}
+
 @media (max-width: 576px) {
     .header-bar {
         padding: 0.8rem var(--spacing-sm);
@@ -428,6 +441,9 @@ body {
     .sidebar.collapsed {
         width: 250px;
         left: -250px;
+    }
+     .chart-container {
+        height: 250px; /* Slightly smaller height for very small screens */
     }
 }
 
