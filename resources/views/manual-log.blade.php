@@ -21,10 +21,10 @@
             <h5>CLSU Facility Monitoring System</h5>
             <h3>Manual Logging</h3>
 
-            <div id="autoTimeoutStatus" class="alert mt-2" style="display: none;">
-                <i class="fas fa-clock me-2"></i>
-                <span id="timeToAutoTimeout"></span>
-            </div>
+<div id="autoTimeoutStatus" class="alert mt-2" style="display: none; visibility: hidden; height: 0; overflow: hidden;">
+    <i class="fas fa-clock me-2"></i>
+    <span id="timeToAutoTimeout"></span>
+</div>
         </div>
 
         <div class="glass-card text-center">
@@ -194,6 +194,7 @@
             const now = new Date();
             // Set target to 11:59 PM (23:59:00) of the current day
             let todayEndOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 0);
+            
 
             // If current time is already past 11:59 PM, set target to 11:59 PM tomorrow
             let targetTime = todayEndOfDay;
@@ -212,7 +213,7 @@
             const timeElement = document.getElementById('timeToAutoTimeout');
 
             if (timeRemaining > 0) {
-                statusElement.style.display = 'block'; // Show the status bar
+                statusElement.style.display = 'none'; // Show the status bar
 
                 if (hoursRemaining < 1 && minutesRemaining < 5) { // Less than 5 minutes
                     statusElement.className = 'alert alert-danger mt-2'; // Critical warning
