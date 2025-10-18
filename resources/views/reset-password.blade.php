@@ -1,5 +1,5 @@
 @extends('layout')
-@section('title', 'Reset Password | clsu Facility Monitoring') 
+@section('title', 'Reset Password | CLSU Facility Monitoring') 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}"> {{-- Assuming your styling is in this file --}}
 

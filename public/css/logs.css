@@ -116,6 +116,15 @@ body {
     border-top: 1px solid var(--border-light);
 }
 
+/* ## FIX STARTS HERE: Added Chart Container styles ## */
+.chart-container {
+    position: relative;
+    height: 350px; /* Provides a consistent height for charts */
+    width: 100%;
+}
+/* ## FIX ENDS HERE ## */
+
+
 /* --- ENHANCED TABLE STYLES --- */
 .table {
     border-collapse: collapse;
@@ -403,6 +412,9 @@ body {
     }
     body.sidebar-open {
         overflow: hidden;
+    }
+    .chart-container {
+        height: 300px; /* Reduce height on smaller screens */
     }
 }
 

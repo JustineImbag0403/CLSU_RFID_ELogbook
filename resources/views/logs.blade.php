@@ -113,27 +113,33 @@
             </div>
 
             <div class="row">
-                <div class="col-lg-4 mb-4">
+                <div class="col-lg-6 mb-4">
                     <div class="card h-100">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Facility Usage</h5>
                         </div>
-                        <div class="card-body d-flex align-items-center">
-                            <canvas id="facilityChart"></canvas>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="facilityChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4 mb-4">
+                <div class="col-lg-6 mb-4">
                     <div class="card h-100">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Users by Program</h5>
                         </div>
-                        <div class="card-body d-flex align-items-center">
-                            <canvas id="courseChart"></canvas>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="courseChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4 mb-4">
+            </div>
+            <div class="row">
+                <div class="col-lg-12 mb-4">
                     <div class="card h-100">
                         <div class="card-header">
                              <h5 class="card-title mb-0">Peak Utilization</h5>
@@ -143,13 +149,14 @@
                                 <option value="months">Monthly</option>
                             </select>
                         </div>
-                        <div class="card-body d-flex align-items-center">
-                            <canvas id="peakChart"></canvas>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="peakChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-
             <div class="card">
                  <div class="card-header">
                     <h5 class="card-title mb-0">Log Records</h5>

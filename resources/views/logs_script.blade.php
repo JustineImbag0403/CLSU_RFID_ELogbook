@@ -371,7 +371,10 @@
                 }]
             },
             options: {
+                // ## FIX STARTS HERE ##
                 responsive: true,
+                maintainAspectRatio: false, // Allows chart to fill container
+                // ## FIX ENDS HERE ##
                 plugins: {
                     legend: {
                         display: false
@@ -428,7 +431,10 @@
                 }]
             },
             options: {
+                // ## FIX STARTS HERE ##
                 responsive: true,
+                maintainAspectRatio: false, // Allows chart to fill container
+                // ## FIX ENDS HERE ##
                 plugins: {
                     legend: {
                         position: 'right'
@@ -509,7 +515,10 @@
                 }]
             },
             options: {
+                // ## FIX STARTS HERE ##
                 responsive: true,
+                maintainAspectRatio: false, // Allows chart to fill container
+                // ## FIX ENDS HERE ##
                 interaction: {
                     intersect: false,
                     mode: 'index'
