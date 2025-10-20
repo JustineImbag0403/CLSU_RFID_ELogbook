@@ -193,7 +193,7 @@
         function updateAutoTimeoutCountdown() {
             const now = new Date();
             // Set target to 11:59 PM (23:59:00) of the current day
-            let todayEndOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 18, 0);
+            let todayEndOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 0);
 
             // If current time is already past 11:59 PM, set target to 11:59 PM tomorrow
             let targetTime = todayEndOfDay;
@@ -240,8 +240,8 @@
         async function checkForAutoTimeout() {
             const now = new Date();
             // Target auto-timeout time: 11:59 PM (23:59)
-            const targetHour = 9;
-            const targetMinute = 18;
+            const targetHour = 23;
+            const targetMinute = 59;
 
             // Check if current time is 11:59 PM or later, but not past midnight
             const isTimeoutTime = (now.getHours() === targetHour && now.getMinutes() >= targetMinute) ||
