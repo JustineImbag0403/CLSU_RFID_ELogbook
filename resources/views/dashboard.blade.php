@@ -174,9 +174,6 @@
             }
         });
 
-        const programSelect = document.getElementById('program');
-        const departmentSelect = document.getElementById('department');
-
         let chartDatasetVisibility = {};
         let chartManuallyFiltered = false;
 
@@ -194,7 +191,6 @@
             overlay.classList.remove('visible');
         }
 
-        // Get all sidebar links
         const sidebarLinks = document.querySelectorAll('.sidebar-menu-item');
         sidebarLinks.forEach(link => {
             link.addEventListener('click', (event) => {
@@ -212,13 +208,7 @@
                 const logsResponse = await fetch('/api/recent-logs');
                 const logsData = await logsResponse.json();
 
-                const recentLogs = logsData
-                    .sort((a, b) => {
-                        const dateA = new Date(a.date + ' ' + (a.time_in || '00:00:00'));
-                        const dateB = new Date(b.date + ' ' + (b.time_in || '00:00:00'));
-                        return dateB - dateA;
-                    })
-                    .slice(0, MAX_RECORDS);
+                const recentLogs = logsData.slice(0, MAX_RECORDS);
 
                 const currentLogsString = JSON.stringify(recentLogs);
                 const lastLogsString = JSON.stringify(lastDisplayedLogs);
@@ -244,53 +234,99 @@
 
             logs.forEach((log, index) => {
                 const row = document.createElement('tr');
-
-                if (index === 0) {
-                    row.classList.add('new-log-entry');
-                }
-
+                if (index === 0) row.classList.add('new-log-entry');
                 row.innerHTML = `
                     <td>${index + 1}</td>
-                    <td>${log.user_id}</td>
+                    <td>${log.user_id || '-'}</td>
                     <td>${log.name}</td>
-                    <td>${log.course || ''}</td>
-                    <td>${log.dept_institution}</td>
-                    <td>${log.time_in || ''}</td>
-                    <td>${log.time_out || ''}</td>
+                    <td>${log.course || '-'}</td>
+                    <td>${log.dept_institution || '-'}</td>
+                    <td>${log.time_in || '-'}</td>
+                    <td>${log.time_out || '-'}</td>
                     <td>${log.date}</td>
-                    <td>${log.purpose || ''}</td>
+                    <td>${log.purpose || '-'}</td>
                     <td>${log.facility_name}</td>
                 `;
                 logBody.appendChild(row);
             });
 
             if (logs.length === 0) {
-                logBody.innerHTML = `
-                    <tr>
-                        <td colspan="10" class="text-center text-muted">No recent logs available</td>
-                    </tr>
-                `;
+                logBody.innerHTML = `<tr><td colspan="10" class="text-center text-muted">No recent logs available</td></tr>`;
             }
         }
+        
+        /**
+         * AUTO-TIMEOUT FUNCTIONALITY
+         * This script checks the time every minute. At 11:59 PM, it triggers the server 
+         * to automatically time out any users who forgot to log out.
+         * NOTE: A server-side cron job is the most reliable method for a production environment.
+         */
+        function setupAutoTimeout() {
+            let timeoutTriggeredForToday = false;
 
-        const hours = ["06 am", "07 am", "08 am", "09 am", "10 am", "11 am", "12 nn",
-            "01 pm", "02 pm", "03 pm", "04 pm", "05 pm", "06 pm", "07 pm", "08 pm", "09 pm", "10 pm", "11 pm", "12 mn"
-        ];
+            setInterval(async () => {
+                const now = new Date();
+                // Trigger at 11:59 PM
+                const isNightlyTimeoutTime = now.getHours() === 23 && now.getMinutes() >= 59;
+
+                if (isNightlyTimeoutTime && !timeoutTriggeredForToday) {
+                    console.log("Auto-timeout time reached. Triggering server process...");
+                    timeoutTriggeredForToday = true; 
+
+                    try {
+                        const response = await fetch('/api/auto-timeout-entries', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            }
+                        });
+
+                        const result = await response.json();
+
+                        if (response.ok) {
+                            console.log('Auto-timeout successful:', result.message);
+                            Swal.fire({
+                                title: 'Nightly Auto-Timeout Complete',
+                                text: result.message,
+                                icon: 'success',
+                                timer: 7000,
+                                showConfirmButton: false,
+                            });
+                            // Refresh dashboard to show updated logs
+                            fetchDashboardData(true);
+                        } else {
+                            throw new Error(result.error || 'Failed to trigger auto-timeout.');
+                        }
+                    } catch (error) {
+                        console.error('Error during auto-timeout:', error);
+                         Swal.fire({
+                            title: 'Auto-Timeout Failed',
+                            text: 'Could not automatically time out old entries.',
+                            icon: 'error'
+                        });
+                    }
+                }
+
+                // Reset the flag after midnight
+                if (now.getHours() === 0 && now.getMinutes() === 0) {
+                    timeoutTriggeredForToday = false;
+                }
+
+            }, 60000); // Check every 60 seconds
+        }
+
+        const hours = ["06 am", "07 am", "08 am", "09 am", "10 am", "11 am", "12 nn", "01 pm", "02 pm", "03 pm", "04 pm", "05 pm", "06 pm", "07 pm", "08 pm", "09 pm", "10 pm", "11 pm", "12 mn"];
         const facilityColors = ['rgba(75,192,192,1)', 'rgba(255,99,132,1)', 'rgba(54,162,235,1)', 'rgba(255, 206, 86, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)'];
-
         const ctx = document.getElementById('entryChart').getContext('2d');
         let chart = new Chart(ctx, {
             type: 'line',
-            data: {
-                labels: hours,
-                datasets: []
-            },
+            data: { labels: hours, datasets: [] },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: true,
                         position: 'top',
                         onClick: function(e, legendItem, legend) {
                             chartManuallyFiltered = true;
@@ -309,38 +345,17 @@
                     }
                 },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: "Number of Entries"
-                        },
-                        grid: {
-                            color: '#eef0f2'
-                        }
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: "Hour"
-                        },
-                        grid: {
-                            display: false
-                        }
-                    }
+                    y: { beginAtZero: true, title: { display: true, text: "Number of Entries" }, grid: { color: '#eef0f2' } },
+                    x: { title: { display: true, text: "Hour" }, grid: { display: false } }
                 }
             }
         });
 
         async function updateChartByDate(selectedDate, preserveVisibility = false, silentUpdate = false) {
-            if (!silentUpdate) {
-                showLoader();
-            }
-            
+            if (!silentUpdate) showLoader();
             try {
                 const response = await fetch(`/api/hourly-entries?date=${selectedDate}`);
                 const data = await response.json();
-
                 const newDatasets = data.map((facility, index) => {
                     const dataset = {
                         label: facility.name,
@@ -350,7 +365,6 @@
                         fill: false,
                         tension: 0.4
                     };
-
                     if (preserveVisibility && chartDatasetVisibility.hasOwnProperty(facility.name)) {
                         dataset.hidden = !chartDatasetVisibility[facility.name];
                     } else if (!preserveVisibility) {
@@ -359,35 +373,20 @@
                     return dataset;
                 });
 
-                chart.data.labels = hours;
                 chart.data.datasets = newDatasets;
-
-                if (silentUpdate) {
-                    chart.update('none');
-                } else {
-                    chart.update();
-                }
-
+                chart.update(silentUpdate ? 'none' : undefined);
             } catch (error) {
                 console.error('Error fetching chart data:', error);
                 chart.data.datasets = [];
                 chart.update('none');
             } finally {
-                if (!silentUpdate) {
-                    hideLoader();
-                }
+                if (!silentUpdate) hideLoader();
             }
         }
 
         const datePicker = document.getElementById('dateFilter');
         const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-        const defaultDate = `${year}-${month}-${day}`;
-
-        datePicker.value = defaultDate;
-
+        datePicker.value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
         datePicker.addEventListener('change', (e) => {
             chartManuallyFiltered = false;
             chartDatasetVisibility = {};
@@ -395,17 +394,14 @@
         });
 
         const POLLING_INTERVAL = 5000;
-
         document.addEventListener('DOMContentLoaded', () => {
             showLoader();
+            setupAutoTimeout(); // Initialize the auto-timeout checker
             fetchDashboardData(true).then(() => {
                 hideLoader();
             });
         });
-
-        setInterval(() => {
-            fetchDashboardData(true);
-        }, POLLING_INTERVAL);
+        setInterval(() => fetchDashboardData(true), POLLING_INTERVAL);
     </script>
 </body>
 
