@@ -21,7 +21,7 @@
             <h5>CLSU Facility Monitoring System</h5>
             <h3>Manual Logging</h3>
 
-            <div id="autoTimeoutStatus" class="alert mt-2" style="display: none; visibility: hidden; height: 0; overflow: hidden;">
+            <div id="autoTimeoutStatus" class="alert mt-2" style="display: none;">
                 <i class="fas fa-clock me-2"></i>
                 <span id="timeToAutoTimeout"></span>
             </div>
@@ -193,8 +193,7 @@
         function updateAutoTimeoutCountdown() {
             const now = new Date();
             // Set target to 11:59 PM (23:59:00) of the current day
-            let todayEndOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 0);
-
+            let todayEndOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 18, 0);
 
             // If current time is already past 11:59 PM, set target to 11:59 PM tomorrow
             let targetTime = todayEndOfDay;
@@ -213,7 +212,7 @@
             const timeElement = document.getElementById('timeToAutoTimeout');
 
             if (timeRemaining > 0) {
-                statusElement.style.display = 'none'; // Show the status bar
+                statusElement.style.display = 'block'; // Show the status bar
 
                 if (hoursRemaining < 1 && minutesRemaining < 5) { // Less than 5 minutes
                     statusElement.className = 'alert alert-danger mt-2'; // Critical warning
@@ -241,8 +240,8 @@
         async function checkForAutoTimeout() {
             const now = new Date();
             // Target auto-timeout time: 11:59 PM (23:59)
-            const targetHour = 23;
-            const targetMinute = 59;
+            const targetHour = 9;
+            const targetMinute = 18;
 
             // Check if current time is 11:59 PM or later, but not past midnight
             const isTimeoutTime = (now.getHours() === targetHour && now.getMinutes() >= targetMinute) ||
@@ -284,10 +283,14 @@
                 Swal.fire({
                     title: 'Automatic Timeout Initiated',
                     html: `<div class="text-start">
-                        <p><strong>System is automatically logging out all users.</strong></p>
+                        <p><strong>System is automatically logging out all users at 11:59 PM.</strong></p>
+                        <p>Users being logged out: <strong>${activeUsers.length}</strong></p>
+                        <ul style="max-height: 200px; overflow-y: auto; list-style-type: disc; padding-left: 20px;">
+                            ${activeUsers.map(user => `<li>${user.name} (${user.facility_name})</li>`).join('')}
+                        </ul>
                     </div>`,
                     icon: 'info',
-                    timer: 5000, // Show for 5 seconds
+                    timer: 10000, // Show for 10 seconds
                     timerProgressBar: true,
                     showConfirmButton: false,
                     allowOutsideClick: false
@@ -320,15 +323,13 @@
                 // Show final completion notification after a slight delay for the initial Swal to finish
                 setTimeout(() => {
                     Swal.fire({
-                        title: 'Auto Timeout Complete',
-                        html: `
-            <p>✅ <strong>${successful}</strong> Success</p>
-            ${
-                failed > 0
-                    ? `<p>❌ <strong>${failed}</strong> Failed</p>`
-                    : `<p>✅ All users successfully logged out</p>`
-            }
-        `,
+                        title: 'Auto-Timeout Complete',
+                        html: `<div class="text-start">
+                            <p><strong>Daily automatic timeout completed.</strong></p>
+                            <p>✅ Successfully logged out: <strong>${successful}</strong> users</p>
+                            ${failed > 0 ? `<p>❌ Failed to log out: <strong>${failed}</strong> users</p>` : ''}
+                            <p><small>All active users have been automatically logged out for the day (if this page was open and active).</small></p>
+                        </div>`,
                         icon: successful === results.length ? 'success' : 'warning',
                         confirmButtonText: 'OK'
                     });
@@ -450,16 +451,15 @@
                     };
 
                     try {
-                        const response = await fetch('{{ route('
-                            manual.time_in ') }}', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json',
-                                    'X-CSRF-TOKEN': csrfToken
-                                },
-                                body: JSON.stringify(formData)
-                            });
+                        const response = await fetch('{{ route('manual.time_in') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken
+                            },
+                            body: JSON.stringify(formData)
+                        });
 
                         const data = await response.json();
 
