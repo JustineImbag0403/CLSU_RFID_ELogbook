@@ -21,10 +21,10 @@
             <h5>CLSU Facility Monitoring System</h5>
             <h3>Manual Logging</h3>
 
-<div id="autoTimeoutStatus" class="alert mt-2" style="display: none; visibility: hidden; height: 0; overflow: hidden;">
-    <i class="fas fa-clock me-2"></i>
-    <span id="timeToAutoTimeout"></span>
-</div>
+            <div id="autoTimeoutStatus" class="alert mt-2" style="display: none; visibility: hidden; height: 0; overflow: hidden;">
+                <i class="fas fa-clock me-2"></i>
+                <span id="timeToAutoTimeout"></span>
+            </div>
         </div>
 
         <div class="glass-card text-center">
@@ -194,7 +194,7 @@
             const now = new Date();
             // Set target to 11:59 PM (23:59:00) of the current day
             let todayEndOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 0);
-            
+
 
             // If current time is already past 11:59 PM, set target to 11:59 PM tomorrow
             let targetTime = todayEndOfDay;
@@ -284,14 +284,10 @@
                 Swal.fire({
                     title: 'Automatic Timeout Initiated',
                     html: `<div class="text-start">
-                        <p><strong>System is automatically logging out all users at 11:59 PM.</strong></p>
-                        <p>Users being logged out: <strong>${activeUsers.length}</strong></p>
-                        <ul style="max-height: 200px; overflow-y: auto; list-style-type: disc; padding-left: 20px;">
-                            ${activeUsers.map(user => `<li>${user.name} (${user.facility_name})</li>`).join('')}
-                        </ul>
+                        <p><strong>System is automatically logging out all users.</strong></p>
                     </div>`,
                     icon: 'info',
-                    timer: 10000, // Show for 10 seconds
+                    timer: 5000, // Show for 5 seconds
                     timerProgressBar: true,
                     showConfirmButton: false,
                     allowOutsideClick: false
@@ -324,13 +320,15 @@
                 // Show final completion notification after a slight delay for the initial Swal to finish
                 setTimeout(() => {
                     Swal.fire({
-                        title: 'Auto-Timeout Complete',
-                        html: `<div class="text-start">
-                            <p><strong>Daily automatic timeout completed.</strong></p>
-                            <p>✅ Successfully logged out: <strong>${successful}</strong> users</p>
-                            ${failed > 0 ? `<p>❌ Failed to log out: <strong>${failed}</strong> users</p>` : ''}
-                            <p><small>All active users have been automatically logged out for the day (if this page was open and active).</small></p>
-                        </div>`,
+                        title: 'Auto Timeout Complete',
+                        html: `
+            <p>✅ <strong>${successful}</strong> Success</p>
+            ${
+                failed > 0
+                    ? `<p>❌ <strong>${failed}</strong> Failed</p>`
+                    : `<p>✅ All users successfully logged out</p>`
+            }
+        `,
                         icon: successful === results.length ? 'success' : 'warning',
                         confirmButtonText: 'OK'
                     });
@@ -452,15 +450,16 @@
                     };
 
                     try {
-                        const response = await fetch('{{ route('manual.time_in') }}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': csrfToken
-                            },
-                            body: JSON.stringify(formData)
-                        });
+                        const response = await fetch('{{ route('
+                            manual.time_in ') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': csrfToken
+                                },
+                                body: JSON.stringify(formData)
+                            });
 
                         const data = await response.json();
 
