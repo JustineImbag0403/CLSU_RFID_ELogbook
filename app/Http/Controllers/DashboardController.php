@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\RfidLog; // Make sure this model is correctly set up for your logs table
-use App\Models\User; // Assuming you might use this for total registered users
+use App\Models\RfidLog; // Make sure this model is correctly set up
+use App\Models\User;    // Make sure this model is correctly set up
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon; // Import Carbon for date/time manipulation
+use Illuminate\Support\Facades\DB; // <-- LIKELY THE MISSING LINE
+use Carbon\Carbon;                // Required for date/time manipulation
 
 class DashboardController extends Controller
 {
     /**
      * Show the dashboard view.
-     *
-     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -21,55 +19,62 @@ class DashboardController extends Controller
     }
 
     /**
-     * Fetch dashboard statistics (total users, total logs).
-     *
-     * @return \Illuminate\Http\JsonResponse
+     * Fetch dashboard statistics based on a selected date.
      */
-    public function getDashboardStats()
+    public function getDashboardStats(Request $request)
     {
-        // Get total number of registered users from the 'users' table
+        $selectedDate = $request->input('date', Carbon::today()->toDateString());
+        $todayString = Carbon::today()->toDateString();
+
+        // 1. Get total registered users (this is not date-dependent)
         $totalUsers = User::count();
 
-        // Get total number of log entries
-        $totalLogs = RfidLog::count();
+        // 2. Get active users (ONLY if selected date is today)
+        $activeNow = 0;
+        if ($selectedDate == $todayString) {
+            $activeNow = RfidLog::whereDate('time_in', $todayString)
+                                ->whereNull('time_out')
+                                ->count();
+        }
+
+        // 3. Get total log entries for the selected date
+        $logsToday = RfidLog::whereDate('time_in', $selectedDate)->count();
+
+        // 4. Get peak facility for the selected date
+        $peakFacilityResult = RfidLog::select('facility_name', DB::raw('COUNT(*) as count'))
+            ->whereDate('time_in', $selectedDate)
+            ->whereNotNull('facility_name')
+            ->where('facility_name', '!=', '')
+            ->groupBy('facility_name')
+            ->orderByDesc('count')
+            ->first();
+
+        $peakFacility = $peakFacilityResult ? $peakFacilityResult->facility_name : 'N/A';
 
         return response()->json([
             'totalUsers' => $totalUsers,
-            'totalLogs' => $totalLogs
+            'activeNow' => $activeNow,
+            'logsToday' => $logsToday,
+            'peakFacility' => $peakFacility
         ]);
     }
 
     /**
-     * Fetch recent log records, limited to 10 for dashboard table.
-     *
-     * @return \Illuminate\Http\JsonResponse
+     * Fetch recent log records (this remains independent of the date filter).
      */
     public function getRecentLogs()
     {
         $recentLogs = RfidLog::select(
-                'id',
-                'user_id',
-                'name',
-                'purpose',
-                'facility_name',
-                'time_in',
-                'time_out',
-                'scan_time',
-                'course',
-                'dept_institution'
+                'id', 'user_id', 'name', 'purpose', 'facility_name',
+                'time_in', 'time_out', 'scan_time', 'course', 'dept_institution'
             )
-            ->orderByDesc('scan_time') // Order by the actual scan time
-            ->limit(10) // Changed limit to 10 as per client-side script comment
+            ->orderByDesc('scan_time')
+            ->limit(10)
             ->get();
 
         $formattedLogs = $recentLogs->map(function ($log) {
-            // Ensure time_in, time_out, and scan_time are Carbon instances if they are dates/datetimes in DB
-            // (Laravel usually handles this if you set $casts in your RfidLog model)
-            // protected $casts = ['time_in' => 'datetime', 'time_out' => 'datetime', 'scan_time' => 'datetime'];
-
             $formattedTimeIn = $log->time_in ? Carbon::parse($log->time_in)->format('h:i A') : 'N/A';
             $formattedTimeOut = $log->time_out ? Carbon::parse($log->time_out)->format('h:i A') : 'N/A';
-            // Use scan_time for the 'date' column in the logs table display
             $formattedDate = $log->scan_time ? Carbon::parse($log->scan_time)->format('Y-m-d') : 'N/A';
 
             return [
@@ -77,9 +82,7 @@ class DashboardController extends Controller
                 'user_id' => $log->user_id,
                 'name' => $log->name,
                 'course' => $log->course ?? 'N/A',
-                'dept_institution' => $log->dept_institution ?? 'N/A', // Mapped as 'dept_institution' for consistency with model, but front-end expects 'college'
-                // Ensure your frontend JS uses `log.dept_institution` or change this key to `college`
-                // if you strictly need `college` in the JSON response. I recommend `dept_institution`.
+                'dept_institution' => $log->dept_institution ?? 'N/A',
                 'time_in' => $formattedTimeIn,
                 'time_out' => $formattedTimeOut,
                 'date' => $formattedDate,
@@ -92,50 +95,40 @@ class DashboardController extends Controller
     }
 
     /**
-     * Fetch hourly entry counts per facility for a given date, based on 'time_in'.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * Fetch hourly entry counts (already accepts a date).
      */
     public function getHourlyEntries(Request $request)
     {
-        // Default to today's date if not provided in the request
         $selectedDate = $request->input('date', Carbon::today()->toDateString());
 
-        // Define the 24-hour format hours array to match the frontend's labels and order
-        // Frontend labels: ["06 am", "07 am", ..., "11 pm", "12 mn"]
-        // Corresponding 24-hour integers: 06, 07, ..., 23, 00 (for midnight)
         $allHours24Format = [
-            "06", "07", "08", "09", "10", "11", "12", // AM hours + 12nn
-            "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", // PM hours
+            "06", "07", "08", "09", "10", "11", "12",
+            "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23",
             "00" // 12 mn
         ];
 
         $facilityData = [];
 
-        // Get unique facility names that have entries for the selected date
         $facilities = RfidLog::select('facility_name')
-                            ->whereDate('time_in', $selectedDate) // Filter by time_in date
-                            ->whereNotNull('time_in') // Only consider entries with a valid time_in
+                            ->whereDate('time_in', $selectedDate)
+                            ->whereNotNull('time_in')
                             ->whereNotNull('facility_name')
                             ->where('facility_name', '!=', '')
                             ->distinct()
-                            ->pluck('facility_name'); // Get just the names as a simple array
+                            ->pluck('facility_name');
 
         foreach ($facilities as $facilityName) {
-            // Initialize counts for all hours to 0
             $counts = array_fill(0, count($allHours24Format), 0);
 
-            // Query to get hourly counts for each specific facility based on time_in
             $hourlyLogs = RfidLog::select(
-                                    DB::raw('HOUR(time_in) as hour'), // Extract hour from time_in
+                                    DB::raw('HOUR(time_in) as hour'),
                                     DB::raw('COUNT(*) as count')
                                 )
-                                ->whereDate('time_in', $selectedDate) // Filter by time_in date
-                                ->whereNotNull('time_in') // Only consider entries with a valid time_in
+                                ->whereDate('time_in', $selectedDate)
+                                ->whereNotNull('time_in')
                                 ->where('facility_name', $facilityName)
-                                ->groupBy(DB::raw('HOUR(time_in)')) // Group by hour of time_in
-                                ->orderBy(DB::raw('HOUR(time_in)')) // Order by hour for consistent mapping
+                                ->groupBy(DB::raw('HOUR(time_in)'))
+                                ->orderBy(DB::raw('HOUR(time_in)'))
                                 ->get();
 
             foreach ($hourlyLogs as $row) {
@@ -149,5 +142,51 @@ class DashboardController extends Controller
         }
 
         return response()->json($facilityData);
+    }
+
+    /**
+     * Fetch facility usage distribution for a selected date.
+     */
+    public function getFacilityDistribution(Request $request)
+    {
+        $selectedDate = $request->input('date', Carbon::today()->toDateString());
+
+        $data = RfidLog::select('facility_name as name', DB::raw('COUNT(*) as count'))
+            ->whereDate('time_in', $selectedDate)
+            ->whereNotNull('facility_name')
+            ->where('facility_name', '!=', '')
+            ->groupBy('facility_name')
+            ->orderByDesc('count')
+            ->get();
+
+        return response()->json($data);
+    }
+
+    /**
+     * Fetch usage purpose distribution for a selected date AND facility.
+     */
+    public function getPurposeDistribution(Request $request)
+    {
+        $selectedDate = $request->input('date', Carbon::today()->toDateString());
+        $facilityName = $request->input('facility_name'); // Get the new parameter
+
+        // Start the query
+        $query = RfidLog::select('purpose', DB::raw('COUNT(*) as count'))
+            ->whereDate('time_in', $selectedDate)
+            ->whereNotNull('purpose')
+            ->where('purpose', '!=', '');
+
+        // Conditionally add the facility filter
+        // If facilityName is provided and is not 'all', add the where clause
+        if ($facilityName && $facilityName !== 'all') {
+            $query->where('facility_name', $facilityName);
+        }
+        
+        // Finish the query and get the data
+        $data = $query->groupBy('purpose')
+            ->orderByDesc('count')
+            ->get();
+
+        return response()->json($data);
     }
 }

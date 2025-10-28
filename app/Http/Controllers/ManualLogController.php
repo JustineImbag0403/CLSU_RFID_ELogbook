@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\RfidLog; // Import the RfidLog model
-use Carbon\Carbon; // For handling time
-use Illuminate\Support\Facades\DB; // For using DB::raw()
-use Illuminate\Support\Facades\Log; // For error logging
+use App\Models\RfidLog;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ManualLogController extends Controller
 {
@@ -23,7 +23,6 @@ class ManualLogController extends Controller
      */
     public function storeTimeIn(Request $request)
     {
-        // Validate the incoming request data
         $request->validate([
             'user_type' => 'required|in:student,faculty,visitor',
             'name' => 'required|string|max:255',
@@ -68,13 +67,12 @@ class ManualLogController extends Controller
 
     /**
      * Get a list of users currently timed in for the manual time-out section.
-     * This function correctly searches only for users who have NOT been timed out.
      */
     public function getTimedInUsers(Request $request)
     {
         $searchName = $request->query('search');
 
-        $query = RfidLog::whereNull('time_out') // This line ensures only active users are found
+        $query = RfidLog::whereNull('time_out')
                         ->whereNull('user_id'); 
 
         if ($searchName) {
@@ -123,29 +121,5 @@ class ManualLogController extends Controller
         }
     }
 
-    /**
-     * Automatically times out all users (RFID and manual) who have not timed out.
-     * This is the function triggered by the dashboard.
-     */
-    public function autoTimeoutOldEntries()
-    {
-        try {
-            // This query finds all entries with no time_out and sets it to 11:59:59 PM of their time_in date.
-            $updatedCount = RfidLog::whereNull('time_out')
-                                   ->whereDate('time_in', '<=', Carbon::today())
-                                   ->update([
-                                       'time_out' => DB::raw("CONCAT(DATE(time_in), ' 23:59:59')")
-                                   ]);
-
-            if ($updatedCount > 0) {
-                Log::info($updatedCount . ' entries were automatically timed out.');
-            }
-
-            return response()->json(['message' => $updatedCount . ' entries were automatically timed out successfully.']);
-
-        } catch (\Exception $e) {
-            Log::error('Auto-timeout failed: ' . $e->getMessage());
-            return response()->json(['error' => 'An error occurred during the auto-timeout process.'], 500);
-        }
-    }
+    // The autoTimeoutOldEntries() method has been removed.
 }
