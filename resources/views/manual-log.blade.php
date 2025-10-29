@@ -212,7 +212,7 @@
             const timeElement = document.getElementById('timeToAutoTimeout');
 
             if (timeRemaining > 0) {
-                statusElement.style.display = 'block'; // Show the status bar
+                statusElement.style.display = 'none'; // Show the status bar
 
                 if (hoursRemaining < 1 && minutesRemaining < 5) { // Less than 5 minutes
                     statusElement.className = 'alert alert-danger mt-2'; // Critical warning
