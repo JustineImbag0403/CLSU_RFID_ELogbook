@@ -15,6 +15,24 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    {{-- ADDED: New styles for "No Data" message --}}
+    <style>
+        .chart-no-data {
+            display: none; /* Hidden by default */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #888;
+            background-color: rgba(240, 240, 240, 0.5);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
 </head>
 
 <body>
@@ -31,6 +49,7 @@
 
     <div class="dashboard-layout">
         <nav class="sidebar" id="sidebar">
+            {{-- ... Sidebar content (no changes) ... --}}
             <div class="logo-placeholder">
                 <img src="{{ asset('images/clsu.png') }}" alt="CLSU Logo" class="logo-img">
             </div>
@@ -58,16 +77,14 @@
             
             <div class="header-bar" style="justify-content: normal;">
                 <button class="sidebar-toggle-btn" id="sidebarToggleBtn"><i class="fas fa-bars"></i></button>
-                
                 <div class="header-title mx-auto">CLSU Facility Monitoring System</div>
-                
                 <div class="header-actions d-flex align-items-center">
                     <label for="dateFilter" class="form-label me-2 mb-0 small fw-bold">Date:</label>
                     <input type="date" id="dateFilter" class="form-control form-control-sm w-auto">
                 </div>
             </div>
 
-            {{-- ENHANCED 4-COLUMN STAT ROW --}}
+            {{-- ... Stat Card Row (no changes) ... --}}
             <div class="row">
                 <div class="col-xl-3 col-md-6 mb-3">
                     <div class="card stat-card h-100">
@@ -130,54 +147,58 @@
                     </div>
                 </div>
             </div>
-            {{-- END OF STAT ROW --}}
 
-            {{-- NEW ROW FOR PIE AND BAR CHARTS --}}
+            {{-- Pie and Bar Chart Row --}}
             <div class="row mt-3">
                 <div class="col-lg-5 mb-3">
                     <div class="card h-100">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Facility Usage</h5>
                         </div>
-                        <div class="card-body chart-container" style="height: 350px;">
+                        {{-- ADDED: "No Data" message --}}
+                        <div class="card-body chart-container" style="height: 350px; position: relative;">
+                             <div class="chart-no-data" id="pieChartNoData">No data for this date.</div>
                              <canvas id="facilityPieChart"></canvas>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-7 mb-3">
                     <div class="card h-100">
-                        {{-- ADDED: New card header with facility filter dropdown --}}
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="card-title mb-0">Top Usage Purposes</h5>
                             <div class="d-flex align-items-center">
                                 <label for="facilityFilter" class="form-label me-2 mb-0 small fw-bold">Facility:</label>
                                 <select id="facilityFilter" class="form-select form-select-sm" style="width: auto;">
                                     <option value="all" selected>All Facilities</option>
-                                    {{-- Options will be populated by JS --}}
                                 </select>
                             </div>
                         </div>
-                        <div class="card-body chart-container" style="height: 350px;">
+                        {{-- ADDED: "No Data" message --}}
+                        <div class="card-body chart-container" style="height: 350px; position: relative;">
+                             <div class="chart-no-data" id="barChartNoData">No data for this filter.</div>
                              <canvas id="purposeBarChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-            {{-- END OF NEW ROW --}}
 
+            {{-- Line Chart Row --}}
             <div class="row mt-3">
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Hourly Entry Count</h5>
                         </div>
-                        <div class="card-body chart-container">
-                             <canvas id="entryChart"></canvas>
+                        {{-- ADDED: "No Data" message --}}
+                        <div class="card-body chart-container" style="position: relative;">
+                            <div class="chart-no-data" id="lineChartNoData">No data for this date.</div>
+                            <canvas id="entryChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
             
+            {{-- ... Recent Logs Table (no changes) ... --}}
             <div class="row mt-4">
                 <div class="col-12">
                     <div class="card">
@@ -219,8 +240,6 @@
         const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
         const body = document.body;
         const datePicker = document.getElementById('dateFilter');
-        
-        // ADDED: New variable for the facility filter
         const facilityFilter = document.getElementById('facilityFilter');
 
         const POLLING_INTERVAL = 5000;
@@ -232,8 +251,7 @@
         let lastDisplayedLogs = [];
         const MAX_RECORDS = 5;
 
-        // --- Sidebar Logic ---
-        // (No changes in this section)
+        // --- Sidebar Logic (no changes) ---
         sidebarToggleBtn.addEventListener('click', () => {
             if (window.innerWidth > 991) { sidebar.classList.toggle('collapsed'); } 
             else { sidebar.classList.toggle('show'); body.classList.toggle('sidebar-open'); }
@@ -251,8 +269,7 @@
             }
         });
 
-        // --- Loader Functions ---
-        // (No changes in this section)
+        // --- Loader Functions (no changes) ---
         function showLoader() { document.getElementById('loading-overlay').classList.add('visible'); }
         function hideLoader() { document.getElementById('loading-overlay').classList.remove('visible'); }
         const sidebarLinks = document.querySelectorAll('.sidebar-menu-item');
@@ -260,8 +277,7 @@
             link.addEventListener('click', (event) => showLoader());
         });
         
-        // --- Data Fetching Functions ---
-
+        // --- Data Fetching Functions (no changes) ---
         async function fetchStaticData() {
             try {
                 const statsResponse = await fetch(`/api/dashboard-stats?date=${todayString}`);
@@ -272,9 +288,6 @@
             }
         }
 
-        /**
-         * The main function to fetch ALL dashboard data for a specific date.
-         */
         async function fetchAllDashboardData(selectedDate, silent = false) {
             if (!silent) showLoader();
             
@@ -282,40 +295,28 @@
             const isToday = selectedDate === todayString;
 
             try {
-                // MODIFIED: Fetch purpose-distribution *after* hourly-entries
-                // to populate the filter first.
                 const [statsRes, facilityRes, hourlyRes] = await Promise.all([
                     fetch(`/api/dashboard-stats${dateQuery}`),
                     fetch(`/api/facility-distribution${dateQuery}`),
                     fetch(`/api/hourly-entries${dateQuery}`)
                 ]);
 
-                // --- 1. Process Stats Card Data ---
                 const statsData = await statsRes.json();
                 document.getElementById('activeNow').textContent = statsData.activeNow;
                 document.getElementById('logsToday').textContent = statsData.logsToday;
                 document.getElementById('peakFacility').textContent = statsData.peakFacility || '-';
                 
-                document.getElementById('activeUsersTitle').textContent = isToday ? 'Active Users' : 'Active Users';
-                document.getElementById('logsTodayTitle').textContent = `User Logs`;
-                document.getElementById('peakFacilityTitle').textContent = `Peak Facility`;
+                document.getElementById('activeUsersTitle').textContent = isToday ? 'Active Users (Now)' : 'Active Users';
+                document.getElementById('logsTodayTitle').textContent = `Logs on ${selectedDate}`;
+                document.getElementById('peakFacilityTitle').textContent = `Peak Facility on ${selectedDate}`;
 
-                // --- 2. Process Pie Chart & Line Chart ---
                 updatePieChart(await facilityRes.json(), silent);
                 const hourlyData = await hourlyRes.json();
                 updateLineChart(hourlyData, silent);
 
-                // --- 3. ADDED: Populate Facility Filter ---
-                // We use the data from the hourly chart fetch to build the filter
                 updateFacilityFilter(hourlyData);
-
-                // --- 4. ADDED: Fetch Purpose Chart Data ---
-                // Now that the filter is populated (and reset to 'all'),
-                // we can fetch the purpose data.
                 await fetchPurposeChartData(silent);
 
-
-                // --- 5. Fetch Recent Logs (not date-dependent) ---
                 if (!silent || lastDisplayedLogs.length === 0) { 
                     const logsResponse = await fetch('/api/recent-logs');
                     const logsData = await logsResponse.json();
@@ -328,7 +329,6 @@
                         lastDisplayedLogs = [...recentLogs];
                     }
                 }
-
             } catch (error) {
                 console.error('Error fetching dashboard data:', error);
             } finally {
@@ -336,18 +336,12 @@
             }
         }
 
-        /**
-         * ADDED: New function to ONLY fetch the purpose bar chart data.
-         * This is called when the facility filter changes.
-         */
         async function fetchPurposeChartData(silent = false) {
             if (!silent) showLoader();
-            
             const selectedDate = datePicker.value;
-            const selectedFacility = facilityFilter.value; // Get the selected facility
-            
+            const selectedFacility = facilityFilter.value;
             const dateQuery = `?date=${selectedDate}`;
-            const facilityQuery = `&facility_name=${selectedFacility}`; // Add the facility query
+            const facilityQuery = `&facility_name=${selectedFacility}`;
             
             try {
                 const purposeRes = await fetch(`/api/purpose-distribution${dateQuery}${facilityQuery}`);
@@ -359,9 +353,7 @@
             }
         }
 
-
-        // --- Polling Functions ---
-        // (No changes in this section)
+        // --- Polling Functions (no changes) ---
         function startPolling() {
             stopPolling(); 
             pollingTimer = setInterval(() => fetchAllDashboardData(todayString, true), POLLING_INTERVAL);
@@ -370,39 +362,23 @@
             if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
         }
 
-        // --- Table & Filter Update Functions ---
-        
-        /**
-         * ADDED: New function to update the facility filter dropdown.
-         */
+        // --- Table & Filter Update Functions (no changes) ---
         function updateFacilityFilter(lineChartData) {
-            // Get the facility names from the line chart data
             const facilityNames = lineChartData.map(d => d.name);
-            
-            // Store the currently selected value *before* clearing
             const currentSelectedValue = facilityFilter.value;
-
-            // Clear existing options (except the first 'All')
             facilityFilter.innerHTML = '<option value="all" selected>All Facilities</option>'; 
-            
-            // Add new options
             facilityNames.sort().forEach(name => {
                 const option = document.createElement('option');
                 option.value = name;
                 option.textContent = name;
                 facilityFilter.appendChild(option);
             });
-
-            // If the previously selected value still exists in the new list, re-select it.
-            // This is useful during polling.
             if (facilityNames.includes(currentSelectedValue)) {
                 facilityFilter.value = currentSelectedValue;
             }
-            // If the date changed, the old value won't be found, and it will default to 'All Facilities'
         }
 
         function updateRecentLogsTable(logs) {
-            // (No changes in this section)
             const logBody = document.getElementById('logTableBody');
             logBody.innerHTML = '';
             logs.forEach((log, index) => {
@@ -428,10 +404,12 @@
         }
 
         // --- Chart Initializations & Style Definitions ---
+
         Chart.register(ChartDataLabels);
 
+        // CHANGED: Set global styles for a professional look
         Chart.defaults.font.family = "'Poppins', sans-serif";
-        Chart.defaults.color = '#555';
+        Chart.defaults.color = '#555'; // Darker text for axes
         Chart.defaults.plugins.tooltip.enabled = true;
         Chart.defaults.plugins.tooltip.backgroundColor = '#000';
         Chart.defaults.plugins.tooltip.titleColor = '#fff';
@@ -440,107 +418,239 @@
         Chart.defaults.plugins.tooltip.cornerRadius = 6;
         Chart.defaults.plugins.tooltip.displayColors = false;
 
-        const hours = ["06 am", "07 am", "08 am", "09 am", "10 am", "11 am", "12 nn", "01 pm", "02 pm", "03 pm", "04 pm", "05 pm", "06 pm", "07 pm", "08 pm", "09 pm", "10 pm", "11 pm", "12 mn"];
-        const facilityColors = ['rgba(75,192,192,1)', 'rgba(255,99,132,1)', 'rgba(54,162,235,1)', 'rgba(255, 206, 86, 1)', 'rgba(153, 102, 255, 1)', 'rgba(255, 159, 64, 1)'];
-        const facilityColorsArea = ['rgba(75,192,192,0.2)', 'rgba(255,99,132,0.2)', 'rgba(54,162,255,0.2)', 'rgba(255, 206, 86, 0.2)', 'rgba(153, 102, 255, 0.2)', 'rgba(255, 159, 64, 0.2)'];
+        // ADDED: Professional Color Palette (based on your CSS)
+        const clsuColors = {
+            green: '#2e8b57',
+            gold: '#ffc107',
+            blue: '#007bff',
+            red: '#dc3545',
+            teal: '#17a2b8',
+            purple: '#6f42c1'
+        };
 
-        // Line Chart (No option changes)
+        const pieColors = [
+            clsuColors.green,
+            clsuColors.blue,
+            clsuColors.gold,
+            clsuColors.red,
+            clsuColors.teal,
+            clsuColors.purple
+        ];
+
+        const lineColors = [
+            clsuColors.blue,
+            clsuColors.green,
+            clsuColors.gold,
+            clsuColors.red,
+            clsuColors.teal,
+            clsuColors.purple
+        ];
+        
+        const hours = ["06 am", "07 am", "08 am", "09 am", "10 am", "11 am", "12 nn", "01 pm", "02 pm", "03 pm", "04 pm", "05 pm", "06 pm", "07 pm", "08 pm", "09 pm", "10 pm", "11 pm", "12 mn"];
+        
+        // --- Line Chart (Hourly Entry) ---
         const ctx = document.getElementById('entryChart').getContext('2d');
         let chart = new Chart(ctx, {  
-            type: 'line', data: { labels: hours, datasets: [] },
-            options: { responsive: true, maintainAspectRatio: false,
+            type: 'line', 
+            data: { labels: hours, datasets: [] },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
                 plugins: { 
-                    tooltip: { callbacks: {
-                        title: (context) => `Hour: ${context[0].label}`,
-                        label: (context) => `${context.dataset.label}: ${context.formattedValue} entries`
-                    }},
-                    legend: { position: 'top',
-                        onClick: (e, legendItem, legend) => {
-                            chartManuallyFiltered = true; const index = legendItem.datasetIndex; const ci = legend.chart;
-                            if (ci.isDatasetVisible(index)) { ci.hide(index); legendItem.hidden = true; chartDatasetVisibility[legendItem.text] = false; } 
-                            else { ci.show(index); legendItem.hidden = false; chartDatasetVisibility[legendItem.text] = true; }
+                    tooltip: {
+                        callbacks: {
+                            title: (context) => `Hour: ${context[0].label}`,
+                            label: (context) => `${context.dataset.label}: ${context.formattedValue} entries`
                         }
-                    }
+                    },
+                    legend: { position: 'top' }
                 },
                 scales: { 
-                    y: { beginAtZero: true, title: { display: true, text: "Number of Entries" }, grid: { color: '#eef0f2' } },
-                    x: { title: { display: true, text: "Hour" }, grid: { display: false } }
+                    y: { 
+                        beginAtZero: true, 
+                        title: { display: true, text: "Number of Entries" }, 
+                        grid: { color: '#eef0f2' } // Lighter grid lines
+                    },
+                    x: { 
+                        title: { display: true, text: "Hour" }, 
+                        grid: { display: false } 
+                    }
                 },
                 interaction: { intersect: false, mode: 'index' }
             }
         });
 
-        // Pie Chart (No option changes)
+        // --- Pie Chart (Facility Usage) ---
         const pieCtx = document.getElementById('facilityPieChart').getContext('2d');
         let facilityPieChart = new Chart(pieCtx, {
             type: 'doughnut', 
-            data: { labels: [], datasets: [{ data: [], backgroundColor: ['#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'], borderColor: '#fff', borderWidth: 2 }] },
-            options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
+            data: { 
+                labels: [], 
+                datasets: [{ 
+                    data: [], 
+                    backgroundColor: pieColors, // Use new colors
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    hoverOffset: 10 // ADDED: "Pop out" effect on hover
+                }] 
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                cutout: '60%',
                 plugins: { 
                     legend: { position: 'right' },
-                    tooltip: { callbacks: {
-                        title: (context) => context[0].label,
-                        label: (context) => `Entries: ${context.formattedValue}`
-                    }},
+                    tooltip: {
+                        callbacks: {
+                            title: (context) => context[0].label,
+                            label: (context) => `Entries: ${context.formattedValue}`
+                        }
+                    },
                     datalabels: {
                         formatter: (value, ctx) => {
                             if (value === 0) { return ''; }
-                            let sum = 0; let dataArr = ctx.chart.data.datasets[0].data;
+                            let sum = 0; 
+                            let dataArr = ctx.chart.data.datasets[0].data;
                             dataArr.map(data => { sum += data; });
                             let percentage = (value * 100 / sum).toFixed(1) + '%';
                             return percentage;
                         },
-                        color: '#fff', font: { weight: 'bold', size: 12 },
-                        textStrokeColor: '#000', textStrokeWidth: 2
+                        color: '#fff', 
+                        font: { weight: 'bold', size: 12 },
+                        textStrokeColor: '#000', // Make text readable
+                        textStrokeWidth: 2
                     }
                 } 
             }
         });
 
-        // Bar Chart (No option changes)
+        // --- Bar Chart (Top Purposes) ---
         const barCtx = document.getElementById('purposeBarChart').getContext('2d');
         let purposeBarChart = new Chart(barCtx, { 
             type: 'bar', 
-            data: { labels: [], datasets: [{ label: 'Usage Count', data: [], backgroundColor: 'rgba(54, 162, 235, 0.8)', borderColor: 'rgba(54, 162, 235, 1)', borderWidth: 1, borderRadius: 6, borderSkipped: false, }] },
-            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            data: { 
+                labels: [], 
+                datasets: [{ 
+                    label: 'Usage Count', 
+                    data: [], 
+                    backgroundColor: clsuColors.green, // Use new color
+                    hoverBackgroundColor: clsuColors.gold, // ADDED: Hover color
+                    borderColor: 'rgba(0,0,0,0.1)',
+                    borderWidth: 1, 
+                    borderRadius: 6, // Rounded bars
+                    borderSkipped: false, 
+                }] 
+            },
+            options: { 
+                indexAxis: 'y', 
+                responsive: true, 
+                maintainAspectRatio: false,
                 plugins: { 
                     legend: { display: false },
-                    tooltip: { callbacks: {
-                        title: (context) => context[0].label,
-                        label: (context) => `Usages: ${context.formattedValue}`
-                    }},
+                    tooltip: {
+                        callbacks: {
+                            title: (context) => context[0].label,
+                            label: (context) => `Usages: ${context.formattedValue}`
+                        }
+                    },
                     datalabels: { display: false }
                 },
                 scales: { 
-                    x: { beginAtZero: true, title: { display: true, text: 'Count' }, grid: { display: false } }, 
-                    y: { grid: { display: false } } 
+                    x: { 
+                        beginAtZero: true, 
+                        title: { display: true, text: 'Count' }, 
+                        grid: { display: false } // Cleaner look
+                    }, 
+                    y: { 
+                        grid: { display: false } // Cleaner look
+                    } 
                 }
             }
         });
         
         // --- Chart Update Functions ---
-        // (No changes in this section)
+
+        /**
+         * MODIFIED: To handle "No Data" state
+         */
         function updatePieChart(data, silent = false) {
+            const noDataEl = document.getElementById('pieChartNoData');
+            const canvasEl = document.getElementById('facilityPieChart');
+            
+            if (data.length === 0) {
+                noDataEl.style.display = 'block';
+                canvasEl.style.display = 'none';
+            } else {
+                noDataEl.style.display = 'none';
+                canvasEl.style.display = 'block';
+            }
+
             facilityPieChart.data.labels = data.map(d => d.name);
             facilityPieChart.data.datasets[0].data = data.map(d => d.count);
             facilityPieChart.update(silent ? 'none' : undefined);
         }
 
+        /**
+         * MODIFIED: To handle "No Data" state
+         */
         function updateBarChart(data, silent = false) {
+            const noDataEl = document.getElementById('barChartNoData');
+            const canvasEl = document.getElementById('purposeBarChart');
+
+            if (data.length === 0) {
+                noDataEl.style.display = 'block';
+                canvasEl.style.display = 'none';
+            } else {
+                noDataEl.style.display = 'none';
+                canvasEl.style.display = 'block';
+            }
+
             data.sort((a, b) => b.count - a.count);
             purposeBarChart.data.labels = data.map(d => d.purpose);
             purposeBarChart.data.datasets[0].data = data.map(d => d.count);
             purposeBarChart.update(silent ? 'none' : undefined);
         }
         
+        /**
+         * MODIFIED: To create gradient fills and handle "No Data" state
+         */
         function updateLineChart(data, silent = false) {
+            const noDataEl = document.getElementById('lineChartNoData');
+            const canvasEl = document.getElementById('entryChart');
+
+            if (data.length === 0) {
+                noDataEl.style.display = 'block';
+                canvasEl.style.display = 'none';
+            } else {
+                noDataEl.style.display = 'none';
+                canvasEl.style.display = 'block';
+            }
+            
             const newDatasets = data.map((facility, index) => {
+                const color = lineColors[index % lineColors.length];
+                
+                // Create a gradient
+                const gradient = ctx.createLinearGradient(0, 0, 0, 300); // 300 is chart height
+                
+                // Add color stops (from semi-transparent to fully transparent)
+                let tempColor = color.replace(')', ', 0.3)').replace('rgb', 'rgba'); // e.g., rgba(0, 123, 255, 0.3)
+                gradient.addColorStop(0, tempColor);
+                tempColor = color.replace(')', ', 0)').replace('rgb', 'rgba'); // e.g., rgba(0, 123, 255, 0)
+                gradient.addColorStop(1, tempColor);
+                
                 const dataset = {
-                    label: facility.name, data: facility.counts,
-                    borderColor: facilityColors[index % facilityColors.length],
-                    backgroundColor: facilityColorsArea[index % facilityColors.length],
-                    fill: true, tension: 0.4
+                    label: facility.name, 
+                    data: facility.counts,
+                    borderColor: color, // Use new color
+                    backgroundColor: gradient, // Use gradient
+                    fill: true, // Fill the area
+                    tension: 0.4, // Smooth curve
+                    pointBackgroundColor: color,
+                    pointBorderColor: '#fff',
+                    pointHoverRadius: 6,
+                    pointHoverBorderWidth: 2
                 };
+
                 if (chartManuallyFiltered && chartDatasetVisibility.hasOwnProperty(facility.name)) {
                     dataset.hidden = !chartDatasetVisibility[facility.name];
                 } else {
@@ -548,6 +658,7 @@
                 }
                 return dataset;
             });
+
             chart.data.datasets = newDatasets;
             chart.data.datasets.forEach(dataset => {
                 dataset.datalabels = { display: false };
@@ -557,7 +668,6 @@
 
         // --- Event Listeners ---
         
-        // Date picker fetches ALL data
         datePicker.addEventListener('change', (e) => {
             const newDate = e.target.value;
             chartManuallyFiltered = false; 
@@ -569,13 +679,10 @@
             }
         });
 
-        // ADDED: Facility filter ONLY fetches purpose chart data
         facilityFilter.addEventListener('change', (e) => {
-            // When this changes, we only need to update the bar chart
             fetchPurposeChartData(false); // false = show loader
         });
 
-        // Initial Page Load
         document.addEventListener('DOMContentLoaded', () => {
             showLoader();
             datePicker.value = todayString; 
