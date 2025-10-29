@@ -55,10 +55,10 @@ class RfidController extends Controller
 
         // Find an active log for the user specifically at this facility
         $activeLogForFacility = RfidLog::where('user_id', $user->uid)
-                                             ->where('facility_name', $facilityName)
-                                             ->whereNull('time_out') // Must be an active session
-                                             ->orderBy('time_in', 'desc') // Get the latest potential active one
-                                             ->first();
+                                     ->where('facility_name', $facilityName)
+                                     ->whereNull('time_out') // Must be an active session
+                                     ->orderBy('time_in', 'desc') // Get the latest potential active one
+                                     ->first();
 
         // A user is "clocked in" in THIS facility if there is an active log for it
         if ($activeLogForFacility) {
@@ -72,6 +72,7 @@ class RfidController extends Controller
      * Get user's last time-in information for a SPECIFIC FACILITY.
      * GET /api/rfid/last-scan-info?user_id=YOUR_RFID_UID&facility_name=YOUR_FACILITY_NAME
      * Returns JSON with is_clocked_in and the last_time_in.
+     * * *** FIX APPLIED HERE: Returns 404 if no active log is found. ***
      */
     public function getLastScanInfo(Request $request)
     {
@@ -89,15 +90,18 @@ class RfidController extends Controller
                                ->first();
 
         if ($activeLog) {
+            // Case 1: Active log found. Return 200 OK. Arduino will proceed to Time-Out.
             return response()->json([
                 'is_clocked_in' => true,
                 'last_time_in' => $activeLog->time_in,
-            ]);
+            ], 200);
         } else {
+            // Case 2: No active log found. Return 404 Not Found. 
+            // This correctly tells the Arduino to proceed with Time-In/Menu logic.
             return response()->json([
                 'is_clocked_in' => false,
                 'last_time_in' => null,
-            ]);
+            ], 404); // <-- CRITICAL FIX: Changed from 200 to 404
         }
     }
 
@@ -177,10 +181,10 @@ class RfidController extends Controller
                 // Handle Time-Out scenario
                 if ($isTimeOut) {
                     $activeLog = RfidLog::where('user_id', $logUserIdValue)
-                                             ->where('facility_name', $facilityName)
-                                             ->whereNull('time_out')
-                                             ->orderBy('time_in', 'desc')
-                                             ->first();
+                                         ->where('facility_name', $facilityName)
+                                         ->whereNull('time_out')
+                                         ->orderBy('time_in', 'desc')
+                                         ->first();
 
                     if ($activeLog) {
                         $activeLog->time_out = $scanTime;
@@ -193,10 +197,10 @@ class RfidController extends Controller
                 // Handle Time-In scenario
                 else {
                     $existingActiveLog = RfidLog::where('user_id', $logUserIdValue)
-                                                 ->where('facility_name', $facilityName)
-                                                 ->whereNull('time_out')
-                                                 ->orderBy('time_in', 'desc')
-                                                 ->first();
+                                                     ->where('facility_name', $facilityName)
+                                                     ->whereNull('time_out')
+                                                     ->orderBy('time_in', 'desc')
+                                                     ->first();
 
                     if ($existingActiveLog) {
                         $existingTimeIn = Carbon::parse($existingActiveLog->time_in);
