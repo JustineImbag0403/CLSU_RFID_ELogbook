@@ -396,7 +396,7 @@ body {
         left: 0;
     }
     .main-content {
-        padding-top: calc(70px + var(--spacing-sm));
+        padding-top: 150px;
     }
     .header-bar {
         position: fixed;
