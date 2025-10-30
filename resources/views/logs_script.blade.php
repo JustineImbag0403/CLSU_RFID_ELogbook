@@ -22,6 +22,19 @@
     // Chart instances
     let facilityChart, courseChart, peakChart;
 
+    // ## NEW: CLSU Color Palette for Charts ##
+    const clsuColors = {
+        darkGreen: 'rgba(0, 90, 0, 0.7)',
+        mediumGreen: 'rgba(46, 139, 87, 0.7)',
+        gold: 'rgba(255, 193, 7, 0.7)',
+        blue: 'rgba(0, 123, 255, 0.7)',
+        red: 'rgba(220, 53, 69, 0.7)',
+        cyan: 'rgba(23, 162, 184, 0.7)',
+        orange: 'rgba(253, 126, 20, 0.7)',
+        gray: 'rgba(108, 117, 125, 0.7)',
+    };
+    const chartColorPalette = Object.values(clsuColors);
+
     // Course and Department/Institution options from the provided manual_time_in_out.blade.php
     const courseOptions = {
         "College of Agriculture": ["Bachelor of Science in Agribusiness (BSAb)", " Bachelor of Science in Agriculture (BSA)"],
@@ -187,7 +200,7 @@
             displayLogs();
             updatePaginationButtons();
             updatePaginationInfo();
-            updateCharts();
+            updateCharts(); // ## REVERTED: Call original updateCharts function ##
 
             hideLoader(); // Hide loader after all rendering is complete
         }, 300); // 300ms delay to ensure loader is visible
@@ -358,23 +371,28 @@
      */
     function updateFacilityChart(counts) {
         if (facilityChart) facilityChart.destroy();
+
+        const labels = Object.keys(counts);
+        const data = Object.values(counts);
+        const totalUsers = data.reduce((a, b) => a + b, 0);
+
         facilityChart = new Chart(document.getElementById('facilityChart').getContext('2d'), {
             type: 'bar',
             data: {
-                labels: Object.keys(counts),
+                labels: labels,
                 datasets: [{
                     label: 'Users',
-                    data: Object.values(counts),
-                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
+                    data: data,
+                    backgroundColor: clsuColors.darkGreen, // ## UPDATED: Use CLSU color ##
+                    borderColor: clsuColors.darkGreen.replace('0.7', '1'),
                     borderWidth: 1
                 }]
             },
             options: {
-                // ## FIX STARTS HERE ##
+                // ## FIX KEPT ##
                 responsive: true,
                 maintainAspectRatio: false, // Allows chart to fill container
-                // ## FIX ENDS HERE ##
+                // ## FIX KEPT ##
                 plugins: {
                     legend: {
                         display: false
@@ -382,6 +400,17 @@
                     title: {
                         display: true,
                         text: 'Users per Facility'
+                    },
+                    // ## NEW: Add percentage to tooltip ##
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                const value = context.parsed.y;
+                                const percentage = totalUsers > 0 ? (value / totalUsers * 100).toFixed(1) : 0;
+                                return `${label}: ${value} users (${percentage}%)`;
+                            }
+                        }
                     }
                 },
                 scales: {
@@ -409,39 +438,101 @@
      */
     function updateCourseChart(counts) {
         if (courseChart) courseChart.destroy();
+        
+        // ## START: Top 10 + "Others" logic ##
+        const sortedCounts = Object.entries(counts)
+            .sort(([, a], [, b]) => b - a); // Sort by value descending
+
+        let labels = [];
+        let data = [];
+        let othersValue = 0;
+        const topN = 10; // Show top 10
+
+        sortedCounts.forEach((entry, index) => {
+            const [fullLabel, value] = entry; // Get the full label
+            
+            if (index < topN) {
+                // ## START: Acronym Logic ##
+                // Try to find an acronym like (BSIT) at the end of the string
+                const match = fullLabel.match(/\(([^)]+)\)$/); 
+                // Use the acronym (match[1]) if found, otherwise use the full label
+                const finalLabel = match ? match[1] : fullLabel; 
+                // ## END: Acronym Logic ##
+                
+                labels.push(finalLabel); // Push the processed (acronym) label
+                data.push(value);
+            } else {
+                othersValue += value;
+            }
+        });
+
+        // Add the "Others" category if there's any value
+        if (othersValue > 0) {
+            labels.push('Others');
+            data.push(othersValue);
+        }
+        // ## END: Top 10 + "Others" logic ##
+
+        const totalUsers = data.reduce((a, b) => a + b, 0);
+
         courseChart = new Chart(document.getElementById('courseChart').getContext('2d'), {
             type: 'pie',
             data: {
-                labels: Object.keys(counts),
+                labels: labels, // Use new processed labels (acronyms)
                 datasets: [{
                     label: 'Users',
-                    data: Object.values(counts),
-                    backgroundColor: [
-                        'rgba(255, 99, 132, 0.7)',
-                        'rgba(54, 162, 235, 0.7)',
-                        'rgba(255, 206, 86, 0.7)',
-                        'rgba(75, 192, 192, 0.7)',
-                        'rgba(153, 102, 255, 0.7)',
-                        'rgba(255, 159, 64, 0.7)',
-                        'rgba(199, 199, 199, 0.7)',
-                        'rgba(83, 102, 255, 0.7)'
-                    ],
+                    data: data, // Use new processed data
+                    backgroundColor: chartColorPalette, // ## UPDATED: Use CLSU palette ##
                     borderColor: '#fff',
                     borderWidth: 2
                 }]
             },
             options: {
-                // ## FIX STARTS HERE ##
+                // ## FIX KEPT ##
                 responsive: true,
                 maintainAspectRatio: false, // Allows chart to fill container
-                // ## FIX ENDS HERE ##
+                // ## FIX KEPT ##
                 plugins: {
                     legend: {
-                        position: 'right'
+                        position: 'right',
+                        // ## NEW: Add percentage to legend labels ##
+                        labels: {
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    return data.labels.map((label, i) => {
+                                        const meta = chart.getDatasetMeta(0);
+                                        const ds = data.datasets[0];
+                                        const value = ds.data[i];
+                                        const percentage = totalUsers > 0 ? (value / totalUsers * 100).toFixed(1) : 0;
+                                        return {
+                                            text: `${label} (${percentage}%)`, // e.g., "BSIT (40.5%)"
+                                            fillStyle: ds.backgroundColor[i],
+                                            strokeStyle: ds.borderColor[i],
+                                            lineWidth: ds.borderWidth,
+                                            hidden: isNaN(ds.data[i]) || meta.data[i].hidden,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
                     },
                     title: {
                         display: true,
-                        text: 'Users per Course'
+                        text: 'Users per Program'
+                    },
+                    // ## NEW: Add percentage to tooltip ##
+                    tooltip: {
+                         callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const percentage = totalUsers > 0 ? (value / totalUsers * 100).toFixed(1) : 0;
+                                return `${label}: ${value} users (${percentage}%)`;
+                            }
+                        }
                     }
                 }
             }
@@ -472,24 +563,24 @@
                 chartData.push(data.hourCounts[hour] || 0);
             }
             chartLabel = 'Peak Hour Usage';
-            chartBackgroundColor = 'rgba(255, 99, 132, 0.2)';
-            chartBorderColor = 'rgba(255, 99, 132, 1)';
+            chartBackgroundColor = clsuColors.blue.replace('0.7', '0.2'); // ## UPDATED: Use CLSU color ##
+            chartBorderColor = clsuColors.blue.replace('0.7', '1');
         } else if (view === 'days') {
             // Sort days chronologically
             const sortedDays = Object.keys(data.dayCounts).sort();
             labels = sortedDays;
             chartData = sortedDays.map(day => data.dayCounts[day]);
             chartLabel = 'Peak Day Usage';
-            chartBackgroundColor = 'rgba(54, 162, 235, 0.2)';
-            chartBorderColor = 'rgba(54, 162, 235, 1)';
+            chartBackgroundColor = clsuColors.mediumGreen.replace('0.7', '0.2'); // ## UPDATED: Use CLSU color ##
+            chartBorderColor = clsuColors.mediumGreen.replace('0.7', '1');
         } else if (view === 'months') {
             // Sort months chronologically
             const sortedMonths = Object.keys(data.monthCounts).sort();
             labels = sortedMonths;
             chartData = sortedMonths.map(month => data.monthCounts[month]);
             chartLabel = 'Peak Month Usage';
-            chartBackgroundColor = 'rgba(75, 192, 192, 0.2)';
-            chartBorderColor = 'rgba(75, 192, 192, 1)';
+            chartBackgroundColor = clsuColors.gold.replace('0.7', '0.2'); // ## UPDATED: Use CLSU color ##
+            chartBorderColor = clsuColors.gold.replace('0.7', '1');
         }
 
         peakChart = new Chart(document.getElementById('peakChart').getContext('2d'), {
@@ -515,10 +606,10 @@
                 }]
             },
             options: {
-                // ## FIX STARTS HERE ##
+                // ## FIX KEPT ##
                 responsive: true,
                 maintainAspectRatio: false, // Allows chart to fill container
-                // ## FIX ENDS HERE ##
+                // ## FIX KEPT ##
                 interaction: {
                     intersect: false,
                     mode: 'index'
@@ -544,7 +635,12 @@
                         borderWidth: 1,
                         callbacks: {
                             label: function(context) {
-                                return `${context.dataset.label}: ${context.parsed.y} users`;
+                                // ## START ENHANCEMENT: Add percentage to tooltip ##
+                                const totalUsers = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const value = context.parsed.y;
+                                const percentage = totalUsers > 0 ? (value / totalUsers * 100).toFixed(1) : 0;
+                                return `${context.dataset.label}: ${value} users (${percentage}%)`;
+                                // ## END ENHANCEMENT ##
                             }
                         }
                     }
@@ -1351,10 +1447,9 @@
 
         // --- Event Listeners for UI interaction (placed here for DOM safety) ---
         document.getElementById('searchButton').addEventListener('click', () => {
-            // ## FIX STARTS HERE ##
-            // The script was incorrectly looking for 'searchBar'. It should be 'searchInput'.
+            // ## FIX KEPT ##
             const searchBar = document.getElementById('searchInput'); //
-            // ## FIX ENDS HERE ##
+            // ## FIX KEPT ##
             searchBar.classList.toggle('show');
             if (searchBar.classList.contains('show')) {
                 document.getElementById('searchInput').focus();
@@ -1410,7 +1505,7 @@
         document.getElementById('applyFiltersBtn').addEventListener('click', filterLogs);
         document.getElementById('prevPageBtn').addEventListener('click', goToPrevPage);
         document.getElementById('nextPageBtn').addEventListener('click', goToNextPage);
-        document.getElementById('peakViewSelect').addEventListener('change', updateCharts);
+        document.getElementById('peakViewSelect').addEventListener('change', updateCharts); // ## REVERTED ##
         document.getElementById('departmentFilter').addEventListener('input', populateCourseFilter);
         document.getElementById('courseFilter').addEventListener('change', filterLogs); // Added this as well, if course changes
         document.getElementById('facilityFilter').addEventListener('change', filterLogs); // Added this as well, if facility changes
