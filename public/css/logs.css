@@ -102,9 +102,13 @@ body {
     align-items: center;
 }
 
+/* ## MODIFIED: Ensure icon and text are aligned */
 .card-header .card-title {
     font-weight: 600;
     color: var(--clsu-dark-text);
+    display: flex;
+    align-items: center;
+    font-size: 1.1rem; /* Slightly larger title */
 }
 
 .card-body {
@@ -116,13 +120,18 @@ body {
     border-top: 1px solid var(--border-light);
 }
 
-/* ## FIX STARTS HERE: Added Chart Container styles ## */
+/* ## MODIFIED: Responsive Chart Container ## */
 .chart-container {
     position: relative;
-    height: 350px; /* Provides a consistent height for charts */
+    min-height: 400px; /* Taller default height */
+    height: 100%;
     width: 100%;
 }
-/* ## FIX ENDS HERE ## */
+@media (max-width: 768px) {
+    .chart-container {
+        min-height: 300px; /* Shorter on mobile */
+    }
+}
 
 
 /* --- ENHANCED TABLE STYLES --- */
@@ -131,23 +140,28 @@ body {
     color: var(--clsu-dark-text);
 }
 .table thead th {
-    background-color: transparent;
+    background-color: #f9fafb; /* Lighter, cleaner header */
     border-bottom: 2px solid var(--border-dark);
     font-weight: 600;
-    color: #555;
+    color: #4b5563; /* Softer text color */
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    font-size: 0.8rem;
-    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
 }
 .table tbody td {
-    padding: 1rem 1.5rem;
+    padding: 0.85rem 1.25rem; /* Adjusted padding */
     vertical-align: middle;
     border-top: 1px solid var(--border-light);
     font-size: 0.9rem;
 }
+/* ## NEW: Zebra striping for table */
+.table tbody tr:nth-child(even) {
+    background-color: #fcfcfc;
+}
 .table.table-hover tbody tr:hover {
-    background-color: #f8f9fa;
+    background-color: #f1f5f9; /* Softer hover color */
 }
 @keyframes fadeInHighlight {
     from {
@@ -315,6 +329,8 @@ body {
     top: 0;
     z-index: 1000;
     background-color: var(--dashboard-bg); /* Match background */
+    /* ## NEW: Add subtle shadow to lift header */
+    box-shadow: 0 2px 10px var(--shadow-light);
 }
 
 .header-title {
@@ -376,6 +392,61 @@ body {
     color: #333;
 }
 
+/* --- ## NEW: ENHANCED FORM & BUTTON STYLES ## --- */
+.form-label {
+    font-weight: 500;
+    color: #4b5563; /* Softer dark gray */
+}
+
+.form-control:focus, 
+.form-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25); /* Primary color focus */
+    outline: 0;
+}
+
+.btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font-weight: 500;
+    border-radius: 0.375rem; /* Standard Bootstrap radius */
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-light);
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.btn-primary:hover {
+    background-color: #0069d9;
+    border-color: #0062cc;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 123, 255, 0.3); /* Branded shadow */
+}
+
+.btn-success {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+}
+.btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+
+.btn-light {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+}
+.btn-light:hover {
+    background-color: #e2e6ea;
+    border-color: #dae0e5;
+}
+
+
 /* Media Queries (Largely Unchanged) */
 @media (max-width: 991px) {
     .sidebar {
@@ -414,7 +485,7 @@ body {
         overflow: hidden;
     }
     .chart-container {
-        height: 300px; /* Reduce height on smaller screens */
+        min-height: 300px; /* Reduce min-height on smaller screens */
     }
 }
 
