@@ -114,7 +114,7 @@
 
             <div class="row">
                 <div class="col-lg-6 mb-4">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Facility Usage</h5>
                         </div>
@@ -126,7 +126,7 @@
                     </div>
                 </div>
                 <div class="col-lg-6 mb-4">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Users by Program</h5>
                         </div>
@@ -140,8 +140,8 @@
             </div>
             <div class="row">
                 <div class="col-lg-12 mb-4">
-                    <div class="card h-100">
-                        <div class="card-header">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
                              <h5 class="card-title mb-0">Peak Utilization</h5>
                              <select id="peakViewSelect" class="form-select form-select-sm w-auto">
                                 <option value="hours">Hourly</option>
@@ -158,7 +158,7 @@
                 </div>
             </div>
             <div class="card">
-                 <div class="card-header">
+                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">Log Records</h5>
                     <div class="d-flex align-items-center">
                         <label for="downloadFormat" class="form-label small me-2 mb-0">Format:</label>
