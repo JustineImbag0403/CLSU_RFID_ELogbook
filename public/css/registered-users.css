@@ -363,7 +363,7 @@ body {
         z-index: 1050;
     }
     .sidebar.show { left: 0; }
-    .main-content { padding-top: calc(70px + var(--spacing-sm)); }
+    .main-content { padding-top: 150px; }
     .header-bar {
         position: fixed;
         left: 0;
