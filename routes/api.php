@@ -40,7 +40,7 @@ Route::get('/test-route', function () {
 Route::get('/dashboard-stats', [DashboardController::class, 'getDashboardStats']);
 Route::get('/recent-logs', [DashboardController::class, 'getRecentLogs']);
 Route::get('/hourly-entries', [DashboardController::class, 'getHourlyEntries']);
-Route::get('/rfid/last-scan-info', [App\Http\Controllers\RfidController::class, 'getLastScanInfo']);
+Route::get('/rfid/get-last-scan', [App\Http\Controllers\RfidController::class, 'getLastScanInfo']);
 Route::get('/facility-distribution', [DashboardController::class, 'getFacilityDistribution']);
 Route::get('/purpose-distribution', [DashboardController::class, 'getPurposeDistribution']);
 
