@@ -8,12 +8,12 @@
 
     <link rel="icon" href="{{ asset('images/clsu-title.png') }}" type="image/png">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}"> {{-- Assumes dashboard.css has the latest professional styles --}}
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script> {{-- Datalabels Plugin --}}
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     {{-- Styles for "No Data" message --}}
@@ -22,6 +22,13 @@
             display: none; position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%); font-size: 1.1rem; font-weight: 500; color: #888;
             background-color: rgba(248, 249, 250, 0.8); padding: 1rem 1.5rem; border-radius: 8px; text-align: center; z-index: 10;
+        }
+        /* Optional: Add a subtle flash for new log entries */
+        @keyframes flash {
+            0% { background-color: #fff3cd; } 50% { background-color: transparent; } 100% { background-color: transparent; }
+        }
+        .new-log-entry {
+            animation: flash 3s ease-in-out;
         }
     </style>
 </head>
@@ -37,7 +44,6 @@
     </div>
 
     <div class="dashboard-layout">
-        {{-- Your Original Sidebar Structure --}}
         <nav class="sidebar" id="sidebar">
             <div class="logo-placeholder">
                 <img src="{{ asset('images/clsu.png') }}" alt="CLSU Logo" class="logo-img">
@@ -57,15 +63,11 @@
                 </a>
             </div>
         </nav>
-        {{-- End Original Sidebar Structure --}}
 
         <main class="main-content">
-            {{-- Header Bar with Centered Title and Date Filter --}}
             <div class="header-bar" style="justify-content: normal;">
                 <button class="sidebar-toggle-btn" id="sidebarToggleBtn"><i class="fas fa-bars"></i></button>
-                {{-- Add mx-auto for centering --}}
                 <div class="header-title mx-auto">CLSU Facility Monitoring System</div>
-                {{-- Date Filter moved here --}}
                 <div class="header-actions d-flex align-items-center">
                     <label for="dateFilter" class="form-label me-2 mb-0 small fw-bold">Date:</label>
                     <input type="date" id="dateFilter" class="form-control form-control-sm w-auto">
@@ -80,16 +82,14 @@
                             <div class="d-flex align-items-center">
                                 <div class="stat-card-icon bg-primary"> <i class="fas fa-users"></i> </div>
                                 <div class="ms-3">
-                                    {{-- Title changed --}}
                                     <h5 class="card-title">Registered Users</h5>
-                                    {{-- ID changed --}}
                                     <p class="card-text display-5" id="totalUsers">0</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-md-6 mb-3"> {{-- Added Active Users --}}
+                <div class="col-xl-3 col-md-6 mb-3">
                     <div class="card stat-card h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
@@ -102,7 +102,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-md-6 mb-3"> {{-- Added Logs Today --}}
+                <div class="col-xl-3 col-md-6 mb-3">
                     <div class="card stat-card h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
@@ -115,14 +115,13 @@
                         </div>
                     </div>
                 </div>
-                 <div class="col-xl-3 col-md-6 mb-3"> {{-- Added Peak Facility --}}
+                <div class="col-xl-3 col-md-6 mb-3">
                     <div class="card stat-card h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="stat-card-icon bg-warning"> <i class="fas fa-star"></i> </div>
                                 <div class="ms-3">
                                     <h5 class="card-title" id="peakFacilityTitle">Peak Facility (Today)</h5>
-                                    {{-- ID Changed --}}
                                     <p class="card-text h4" id="peakFacility" style="font-weight: 600;">-</p>
                                 </div>
                             </div>
@@ -138,8 +137,8 @@
                     <div class="card h-100">
                         <div class="card-header"> <h5 class="card-title mb-0">Facility Usage</h5> </div>
                         <div class="card-body chart-container" style="height: 350px; position: relative;">
-                             <div class="chart-no-data" id="pieChartNoData">No data for this date.</div>
-                             <canvas id="facilityPieChart"></canvas>
+                            <div class="chart-no-data" id="pieChartNoData">No data for this date.</div>
+                            <canvas id="facilityPieChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -156,23 +155,22 @@
                             </div>
                         </div>
                         <div class="card-body chart-container" style="height: 350px; position: relative;">
-                             <div class="chart-no-data" id="barChartNoData">No data for this filter.</div>
-                             <canvas id="purposeBarChart"></canvas>
+                            <div class="chart-no-data" id="barChartNoData">No data for this filter.</div>
+                            <canvas id="purposeBarChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
             {{-- END OF PIE AND BAR ROW --}}
 
-            {{-- HOURLY ENTRY CHART ROW (Original Structure) --}}
+            {{-- HOURLY ENTRY CHART ROW --}}
             <div class="row mt-3">
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
                             <h5 class="card-title mb-0">Hourly Entry Count</h5>
-                            {{-- Date Filter was removed from here --}}
                         </div>
-                         <div class="card-body chart-container" style="position: relative;">
+                        <div class="card-body chart-container" style="position: relative;">
                             <div class="chart-no-data" id="lineChartNoData">No data for this date.</div>
                             <canvas id="entryChart"></canvas>
                         </div>
@@ -181,24 +179,27 @@
             </div>
             {{-- END HOURLY CHART ROW --}}
 
-            {{-- RECENT LOGS TABLE ROW (Original Structure) --}}
+            {{-- RECENT LOGS TABLE ROW --}}
             <div class="row mt-4">
                 <div class="col-12">
                     <div class="card">
-                         <div class="card-header">
+                        <div class="card-header">
                             <h5 class="card-title mb-0">Recent Log Records</h5>
                         </div>
-                        <div class="card-body p-0"> {{-- Remove padding --}}
+                        <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-hover table-striped mb-0"> {{-- Add striped --}}
-                                    <thead class="table-light"> {{-- Add light header --}}
+                                <table class="table table-hover table-striped mb-0">
+                                    <thead class="table-light">
                                         <tr>
-                                            <th>#</th><th>UID</th><th>Name</th><th>Course</th>
+                                            <th>#</th><th>UID</th><th>Name</th><th>Program</th>
                                             <th>Department/Institution</th><th>Time In</th><th>Time Out</th>
                                             <th>Date</th><th>Purpose</th><th>Facility</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="logTableBody"></tbody>
+                                    <tbody id="logTableBody">
+                                        {{-- Populated by JS --}}
+                                        <tr><td colspan="10" class="text-center text-muted py-3">Loading recent logs...</td></tr>
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
@@ -216,27 +217,27 @@
         const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
         const body = document.body;
         const datePicker = document.getElementById('dateFilter');
-        const facilityFilter = document.getElementById('facilityFilter'); // Add facility filter variable
+        const facilityFilter = document.getElementById('facilityFilter');
 
         const POLLING_INTERVAL = 5000;
         let pollingTimer = null;
-        const todayString = new Date().toISOString().split('T')[0];
+        const today = new Date();
+        const todayString = today.toISOString().split('T')[0];
 
-        let chartDatasetVisibility = {}; // For line chart legend filtering
+        let chartDatasetVisibility = {};
         let chartManuallyFiltered = false;
         let lastDisplayedLogs = [];
-        const MAX_RECORDS = 5; // Max recent logs to show
+        const MAX_RECORDS = 10; // Increased to 10 for a more useful 'Recent' list
 
-        // --- Sidebar Logic ---
+        // --- Sidebar Logic (Kept as is) ---
         sidebarToggleBtn.addEventListener('click', () => {
             if (window.innerWidth > 991) { sidebar.classList.toggle('collapsed'); }
             else { sidebar.classList.toggle('show'); body.classList.toggle('sidebar-open'); }
-            // Resize charts after animation
             setTimeout(() => {
                 if (chart) chart.resize();
                 if (facilityPieChart) facilityPieChart.resize();
                 if (purposeBarChart) purposeBarChart.resize();
-            }, 350); // Match CSS transition duration
+            }, 350);
         });
         document.addEventListener('click', function(event) {
             if (window.innerWidth <= 991 && sidebar.classList.contains('show') &&
@@ -244,44 +245,45 @@
                 sidebar.classList.remove('show'); body.classList.remove('sidebar-open');
             }
         });
-
-        // --- Loader Functions ---
+        // --- Loader Functions (Kept as is) ---
         function showLoader() { document.getElementById('loading-overlay')?.classList.add('visible'); }
         function hideLoader() { document.getElementById('loading-overlay')?.classList.remove('visible'); }
         document.querySelectorAll('.sidebar-menu-item').forEach(link => {
             link.addEventListener('click', (event) => {
-                 if (!link.classList.contains('active') && !link.href.endsWith('#')) { // Avoid loader for active link or placeholders
-                     event.preventDefault(); showLoader();
+                if (!link.classList.contains('active') && !link.href.endsWith('#')) {
+                    event.preventDefault(); showLoader();
                     setTimeout(() => { window.location.href = link.href; }, 150);
-                 } else if (link.href && link.href.includes('/login')) { // Show loader on logout
-                      event.preventDefault(); showLoader();
-                     // Add form submission if needed: document.getElementById('logout-form').submit();
-                     setTimeout(() => { window.location.href = link.href; }, 150);
-                 }
+                } else if (link.href && link.href.includes('/login')) {
+                    event.preventDefault(); showLoader();
+                    setTimeout(() => { window.location.href = link.href; }, 150);
+                }
             });
         });
 
-        // --- Data Fetching Functions ---
+        // --- Data Fetching Functions (MAJOR CHANGES HERE) ---
+
+        // Fetches Total Users (Static)
         async function fetchStaticData() {
             try {
-                // Fetch stats but only update totalUsers initially
                 const statsResponse = await fetch(`/api/dashboard-stats?date=${todayString}`);
                 const statsData = await statsResponse.json();
                 document.getElementById('totalUsers').textContent = statsData.totalUsers;
-            } catch (error) { console.error('Error fetching static data:', error); }
+            } catch (error) { console.error('Error fetching static data (Total Users):', error); }
         }
 
+        // Fetches all dynamic data (Stats, Pie, Line)
         async function fetchAllDashboardData(selectedDate, silent = false) {
             if (!silent) showLoader();
             const dateQuery = `?date=${selectedDate}`;
             const isToday = selectedDate === todayString;
 
             try {
-                // Fetch stats, facility distribution, and hourly entries in parallel
-                const [statsRes, facilityRes, hourlyRes] = await Promise.all([
+                const [statsRes, facilityRes, hourlyRes, logsRes] = await Promise.all([
                     fetch(`/api/dashboard-stats${dateQuery}`),
                     fetch(`/api/facility-distribution${dateQuery}`),
-                    fetch(`/api/hourly-entries${dateQuery}`)
+                    fetch(`/api/hourly-entries${dateQuery}`),
+                    // Fetch recent logs only if it's the current day for live updates
+                    isToday ? fetch('/api/recent-logs') : Promise.resolve({ ok: true, json: () => Promise.resolve([]) })
                 ]);
 
                 // --- Process Stats Cards ---
@@ -289,97 +291,112 @@
                 document.getElementById('activeNow').textContent = statsData.activeNow;
                 document.getElementById('logsToday').textContent = statsData.logsToday;
                 document.getElementById('peakFacility').textContent = statsData.peakFacility || '-';
-                // Update titles dynamically based on date
+
                 document.getElementById('activeUsersTitle').textContent = isToday ? 'Active Users (Now)' : 'Active Users';
                 document.getElementById('logsTodayTitle').textContent = `Logs on ${selectedDate}`;
                 document.getElementById('peakFacilityTitle').textContent = `Peak Facility on ${selectedDate}`;
 
-                // --- Process Pie Chart & Line Chart ---
-                updatePieChart(await facilityRes.json(), silent);
+                // --- Process Charts ---
                 const hourlyData = await hourlyRes.json();
-                updateLineChart(hourlyData, silent);
+                updatePieChart(await facilityRes.json(), silent); // Updates Pie Chart
+                updateLineChart(hourlyData, silent);              // Updates Line Chart
 
-                // --- Populate Facility Filter & Fetch Bar Chart ---
-                updateFacilityFilter(hourlyData); // Use hourly data to know which facilities were active
-                await fetchPurposeChartData(silent); // Fetch bar chart data based on current filter state
+                // --- Populate Facility Filter and Trigger Bar Chart Update ---
+                updateFacilityFilter(hourlyData); // This populates the dropdown
+                await fetchPurposeChartData(silent); // Immediately call to update the bar chart
 
-                // --- Fetch Recent Logs ---
-                // Only fetch on full page loads or the very first load to prevent flickering during polling
-                 if (!silent || lastDisplayedLogs.length === 0) {
-                    const logsResponse = await fetch('/api/recent-logs'); // Assumes this fetches latest X logs
-                    if (!logsResponse.ok) throw new Error('Failed to fetch recent logs');
-                    const logsData = await logsResponse.json();
-                    updateRecentLogsTable(logsData); // Update the table with fetched data
+                // --- Fetch Recent Logs (CRITICAL FIX) ---
+                if (isToday) { // Only update the recent logs table if the selected date is today
+                    const logsData = await logsRes.json();
+                    updateRecentLogsTable(logsData);
+                } else if (!silent) {
+                    // Clear the table and show a message if a historical date is selected
+                    document.getElementById('logTableBody').innerHTML = `<tr><td colspan="10" class="text-center text-muted py-3">Recent logs are only displayed for the current date.</td></tr>`;
                 }
 
-            } catch (error) { console.error('Error fetching dashboard data:', error); }
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+                // Fail-safe: Hide charts on error to prevent broken display
+                updatePieChart([], silent);
+                updateLineChart([], silent);
+                updateBarChart([], silent);
+            }
             finally { if (!silent) hideLoader(); }
         }
 
+        // Fetches Bar Chart data separately (used for facility filter changes)
         async function fetchPurposeChartData(silent = false) {
-            if (!silent) showLoader();
             const selectedDate = datePicker.value;
-            const selectedFacility = facilityFilter.value; // Get selected facility
+            // Get the value from the updated/populated filter
+            const selectedFacility = facilityFilter.value === 'all' ? '' : facilityFilter.value;
             const dateQuery = `?date=${selectedDate}`;
-            const facilityQuery = `&facility_name=${encodeURIComponent(selectedFacility)}`; // Add facility query param
+            const facilityQuery = `&facility_name=${encodeURIComponent(selectedFacility)}`;
+
             try {
                 const purposeRes = await fetch(`/api/purpose-distribution${dateQuery}${facilityQuery}`);
                 if (!purposeRes.ok) throw new Error('Failed to fetch purpose data');
                 updateBarChart(await purposeRes.json(), silent);
             } catch (error) { console.error('Error fetching purpose chart data:', error); }
-            finally { if (!silent) hideLoader(); }
+            // Note: We don't hide the main loader here, as this function might be called immediately after fetchAllDashboardData
         }
 
-        // --- Polling Functions ---
+        // --- Polling Functions (Kept as is) ---
         function startPolling() {
-            stopPolling(); // Clear existing timer first
-            pollingTimer = setInterval(() => fetchAllDashboardData(todayString, true), POLLING_INTERVAL); // Fetch silently
+            stopPolling();
+            pollingTimer = setInterval(() => fetchAllDashboardData(todayString, true), POLLING_INTERVAL);
         }
         function stopPolling() {
             if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
         }
 
-        // --- Table & Filter Update Functions ---
-         function updateFacilityFilter(lineChartData) {
-            const facilityNames = lineChartData.map(d => d.name || 'Unknown'); // Get names from line chart data
-            const uniqueFacilityNames = [...new Set(facilityNames)].sort(); // Get unique sorted names
+        // --- Table & Filter Update Functions (CRITICAL FIXES HERE) ---
+
+        // FIX: Ensures the Facility filter is updated *before* the Bar Chart is fetched.
+        function updateFacilityFilter(lineChartData) {
+            // Check if the current facility filter is selected and preserve it
             const currentSelectedValue = facilityFilter.value;
+            const facilityNames = lineChartData.map(d => d.name).filter(name => name && name !== 'Unknown');
+            const uniqueFacilityNames = [...new Set(facilityNames)].sort();
 
             facilityFilter.innerHTML = '<option value="all" selected>All Facilities</option>'; // Reset dropdown
+
             uniqueFacilityNames.forEach(name => {
-                if(name !== 'Unknown') { // Don't add 'Unknown' as a filter option
-                    const option = document.createElement('option');
-                    option.value = name;
-                    option.textContent = name;
-                    facilityFilter.appendChild(option);
-                }
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                facilityFilter.appendChild(option);
             });
 
-            // Try to reselect previous value if still valid for the new date's active facilities
+            // Re-select the previous value if it's still an active facility on this date, otherwise default to "all"
             if (uniqueFacilityNames.includes(currentSelectedValue)) {
                 facilityFilter.value = currentSelectedValue;
             } else {
-                facilityFilter.value = "all"; // Default back to 'All' if previous selection is invalid
+                facilityFilter.value = "all";
             }
         }
 
+        // FIX: Enhanced Log Table Update (uses MAX_RECORDS and better empty state)
         function updateRecentLogsTable(logs) {
             const logBody = document.getElementById('logTableBody');
             if (!logBody) return;
-            logBody.innerHTML = ''; // Clear previous logs
-            const limitedLogs = logs.slice(0, MAX_RECORDS); // Ensure only MAX_RECORDS
 
-             if (limitedLogs.length === 0) {
-                logBody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-3">No recent logs available.</td></tr>`;
+            const limitedLogs = Array.isArray(logs) ? logs.slice(0, MAX_RECORDS) : []; // Ensure it's an array and limit
+
+            if (limitedLogs.length === 0) {
+                logBody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-3">No recent logs available for the current date.</td></tr>`;
+                lastDisplayedLogs = [];
                 return;
             }
 
+            logBody.innerHTML = ''; // Clear previous logs
+
             limitedLogs.forEach((log, index) => {
                 const row = document.createElement('tr');
-                 // Highlight the very first entry only if it's different from the last known first entry
-                 if (index === 0 && JSON.stringify(log) !== JSON.stringify(lastDisplayedLogs[0])) {
-                     row.classList.add('new-log-entry');
-                 }
+                // Check if the current log is different from the last known first log
+                if (index === 0 && JSON.stringify(log) !== JSON.stringify(lastDisplayedLogs[0])) {
+                    row.classList.add('new-log-entry');
+                }
+                // Ensure all fields are present, using '-' as a fallback
                 row.innerHTML = `
                     <td>${index + 1}</td>
                     <td>${log.user_id || '-'}</td>
@@ -394,11 +411,11 @@
                 `;
                 logBody.appendChild(row);
             });
-             // Update the cache *after* rendering
-             lastDisplayedLogs = [...limitedLogs];
+            lastDisplayedLogs = [...limitedLogs]; // Update the cache
         }
 
-        // --- Chart Initializations & Style Definitions ---
+
+        // --- Chart Initializations & Style Definitions (Kept as is) ---
         Chart.register(ChartDataLabels);
         Chart.defaults.font.family = "'Poppins', sans-serif"; Chart.defaults.color = '#555';
         Chart.defaults.plugins.tooltip.enabled = true; Chart.defaults.plugins.tooltip.backgroundColor = '#000';
@@ -417,7 +434,7 @@
             type: 'line', data: { labels: hours, datasets: [] }, options: {
                 responsive: true, maintainAspectRatio: false, plugins: {
                     tooltip: { callbacks: { title: (c) => `Hour: ${c[0].label}`, label: (c) => `${c.dataset.label}: ${c.formattedValue} entries` } },
-                    legend: { position: 'top', onClick: (e, legendItem, legend) => { /* Legend click logic */ chartManuallyFiltered = true; const index = legendItem.datasetIndex; const ci = legend.chart; if (ci.isDatasetVisible(index)) { ci.hide(index); legendItem.hidden = true; chartDatasetVisibility[legendItem.text] = false; } else { ci.show(index); legendItem.hidden = false; chartDatasetVisibility[legendItem.text] = true; }} }
+                    legend: { position: 'top', onClick: (e, legendItem, legend) => { chartManuallyFiltered = true; const index = legendItem.datasetIndex; const ci = legend.chart; if (ci.isDatasetVisible(index)) { ci.hide(index); legendItem.hidden = true; chartDatasetVisibility[legendItem.text] = false; } else { ci.show(index); legendItem.hidden = false; chartDatasetVisibility[legendItem.text] = true; }} }
                 }, scales: { y: { beginAtZero: true, title: { display: true, text: "Entries" }, grid: { color: '#eef0f2' } }, x: { title: { display: true, text: "Hour" }, grid: { display: false } } }, interaction: { intersect: false, mode: 'index' } }
         });
 
@@ -441,35 +458,43 @@
         });
 
 
-       // --- Chart Update Functions (Including "No Data" handling) ---
+        // --- Chart Update Functions (Minor fixes for data consistency) ---
         function updatePieChart(data, silent = false) {
             const noDataEl = document.getElementById('pieChartNoData'); const canvasEl = document.getElementById('facilityPieChart');
+            const filteredData = Array.isArray(data) ? data.filter(d => d.count > 0) : []; // Filter out zero counts
             if(!noDataEl || !canvasEl) return;
-            if (!data || data.length === 0) { noDataEl.style.display = 'block'; canvasEl.style.display = 'none'; data = [];}
+
+            if (filteredData.length === 0) { noDataEl.style.display = 'block'; canvasEl.style.display = 'none'; }
             else { noDataEl.style.display = 'none'; canvasEl.style.display = 'block'; }
-            facilityPieChart.data.labels = data.map(d => d.name || 'Unknown');
-            facilityPieChart.data.datasets[0].data = data.map(d => d.count || 0);
+
+            facilityPieChart.data.labels = filteredData.map(d => d.name || 'Unknown');
+            facilityPieChart.data.datasets[0].data = filteredData.map(d => d.count || 0);
             facilityPieChart.update(silent ? 'none' : undefined);
         }
 
         function updateBarChart(data, silent = false) {
             const noDataEl = document.getElementById('barChartNoData'); const canvasEl = document.getElementById('purposeBarChart');
-             if(!noDataEl || !canvasEl) return;
-            if (!data || data.length === 0) { noDataEl.style.display = 'block'; canvasEl.style.display = 'none'; data = [];}
+            const filteredData = Array.isArray(data) ? data.filter(d => d.count > 0) : [];
+            if(!noDataEl || !canvasEl) return;
+
+            if (filteredData.length === 0) { noDataEl.style.display = 'block'; canvasEl.style.display = 'none'; }
             else { noDataEl.style.display = 'none'; canvasEl.style.display = 'block'; }
-            data.sort((a, b) => (b.count || 0) - (a.count || 0));
-            purposeBarChart.data.labels = data.map(d => d.purpose || 'Unknown');
-            purposeBarChart.data.datasets[0].data = data.map(d => d.count || 0);
+
+            filteredData.sort((a, b) => (b.count || 0) - (a.count || 0)); // Keep sorting
+            purposeBarChart.data.labels = filteredData.map(d => d.purpose || 'Unknown');
+            purposeBarChart.data.datasets[0].data = filteredData.map(d => d.count || 0);
             purposeBarChart.update(silent ? 'none' : undefined);
         }
 
         function updateLineChart(data, silent = false) {
-             const noDataEl = document.getElementById('lineChartNoData'); const canvasEl = document.getElementById('entryChart');
-             if(!noDataEl || !canvasEl) return;
-             if (!data || data.length === 0) { noDataEl.style.display = 'block'; canvasEl.style.display = 'none'; data = [];}
-             else { noDataEl.style.display = 'none'; canvasEl.style.display = 'block'; }
+            const noDataEl = document.getElementById('lineChartNoData'); const canvasEl = document.getElementById('entryChart');
+            const filteredData = Array.isArray(data) ? data.filter(d => d.counts.some(c => c > 0)) : [];
+            if(!noDataEl || !canvasEl) return;
 
-            const newDatasets = data.map((facility, index) => {
+            if (filteredData.length === 0) { noDataEl.style.display = 'block'; canvasEl.style.display = 'none'; }
+            else { noDataEl.style.display = 'none'; canvasEl.style.display = 'block'; }
+
+            const newDatasets = filteredData.map((facility, index) => {
                 const color = lineColors[index % lineColors.length];
                 const gradient = ctx.createLinearGradient(0, 0, 0, 300);
                 let tempColor = color.replace(')', ', 0.3)').replace(/rgb/i, 'rgba'); gradient.addColorStop(0, tempColor);
@@ -478,13 +503,11 @@
                     label: facility.name || 'Unknown', data: facility.counts || [], borderColor: color, backgroundColor: gradient, fill: true, tension: 0.4,
                     pointBackgroundColor: color, pointBorderColor: '#fff', pointHoverRadius: 6, pointHoverBorderWidth: 2
                 };
-                // Preserve hidden state if manually filtered
                 if (chartManuallyFiltered && chartDatasetVisibility.hasOwnProperty(dataset.label)) {
                     dataset.hidden = !chartDatasetVisibility[dataset.label];
                 } else {
-                     // If not manually filtered, ensure dataset visibility state is recorded (default true)
-                     chartDatasetVisibility[dataset.label] = !dataset.hidden; // Record current state (true if not hidden)
-                 }
+                    chartDatasetVisibility[dataset.label] = !dataset.hidden;
+                }
                 return dataset;
             });
             chart.data.datasets = newDatasets;
@@ -494,22 +517,23 @@
 
         // --- Event Listeners ---
         datePicker.addEventListener('change', (e) => {
-            const newDate = e.target.value; chartManuallyFiltered = false; chartDatasetVisibility = {}; // Reset manual filter on date change
-            stopPolling(); fetchAllDashboardData(newDate, false); // Fetch all on date change, show loader
-            if (newDate === todayString) { startPolling(); } // Restart polling if back to today
+            const newDate = e.target.value; chartManuallyFiltered = false; chartDatasetVisibility = {};
+            stopPolling(); fetchAllDashboardData(newDate, false);
+            if (newDate === todayString) { startPolling(); }
         });
 
-         facilityFilter.addEventListener('change', (e) => {
+        facilityFilter.addEventListener('change', () => {
             fetchPurposeChartData(false); // Fetch only purpose chart on facility change, show loader
         });
 
         // Initial Load
         document.addEventListener('DOMContentLoaded', () => {
             showLoader(); datePicker.value = todayString;
-            fetchStaticData(); // Fetch total users once
-            fetchAllDashboardData(todayString, true) // Fetch initial data silently
-                .then(() => { startPolling(); hideLoader(); }) // Start polling after load
-                .catch(() => hideLoader()); // Hide loader on error too
+            fetchStaticData();
+            fetchAllDashboardData(todayString, false) // Changed silent to false to ensure loader hides properly on first run
+                .then(() => { startPolling(); })
+                .catch(() => {})
+                .finally(() => hideLoader());
         });
     </script>
 </body>
