@@ -65,11 +65,7 @@
                                 <option value="">All Facilities</option>
                                 <option value="ITLEC 204">ITLEC 204</option>
                                 <option value="NETLAB 211">NETLAB 211</option>
-                                <option value="MISO Office">MISO Office</option>
-                                <option value="Cy-Phy and MACC Research Lab">Cy-Phy and MACC Research Lab</option>
-                                <option value="Reading Center">Reading Center</option>
-                                <option value="Conference Room">Conference Room</option>
-                                <option value="Office">Office</option>
+                                <option value="MISO Office">ISI</option>
                             </select>
                         </div>
                         <div class="col-lg-3 col-md-6">
