@@ -92,7 +92,7 @@
                         <option value="" disabled selected>Select a facility</option>
                         <option>ITLEC 204</option>
                         <option>NETLAB 211</option>
-                        <option>MIS Office</option>
+                        <option>ISI</option>
                         <option>Cy-Phy and MACC Research Lab</option>
                         <option>Reading Center</option>
                         <option>Conference Room</option>
