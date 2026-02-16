@@ -95,4 +95,19 @@ class RegisteredUserController extends Controller
             return response()->json(['error' => 'Failed to update user', 'details' => $e->getMessage()], 500);
         }
     }
+    public function destroy($uid)
+{
+    try {
+        $user = User::findOrFail($uid);
+        $user->delete();
+
+        return response()->json(['message' => 'User deleted successfully.']);
+    } catch (\Throwable $e) {
+        Log::error('RegisteredUserController@destroy error: ' . $e->getMessage());
+        return response()->json([
+            'error' => 'Failed to delete user', 
+            'details' => $e->getMessage()
+        ], 500);
+    }
+}
 }
