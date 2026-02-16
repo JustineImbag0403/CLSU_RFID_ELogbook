@@ -58,4 +58,5 @@ Route::post('/register-user', [UserController::class, 'registerUser']);
 // All API routes for managing users are grouped and protected by the 'auth:admin' middleware.
 Route::get('/registered-users', [RegisteredUserController::class, 'index']); //list with search/pagination
 Route::post('/registered-users', [RegisteredUserController::class, 'store']); // create
-Route::put('/registered-users/{id}', [RegisteredUserController::class, 'update']); // update
+Route::put('/registered-users/{uid}', [RegisteredUserController::class, 'update']); // update
+Route::delete('/registered-users/{uid}', [RegisteredUserController::class, 'destroy']); //delete
