@@ -278,33 +278,79 @@
             }
         }
 
-        function updateUserTable(users) {
-            userTableBody.innerHTML = '';
-            if (users.length === 0) {
-                userTableBody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No registered users found matching your search.</td></tr>`;
-                return;
-            }
-            users.forEach(user => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                <td>${user.uid}</td>
-                <td>${user.name}</td>
-                <td>${user.user_type}</td>
-                <td>${user.dept_institution || ''}</td>
-                <td>${user.course || ''}</td>
-                <td>
-                    <button class="btn btn-sm update-btn" data-bs-toggle="modal" data-bs-target="#editModal" 
-                        data-uid="${user.uid}"
-                        data-name="${user.name}"
-                        data-user_type="${user.user_type}"
-                        data-dept_institution="${user.dept_institution || ''}"
-                        data-course="${user.course || ''}">
-                        <i class="fas fa-edit"></i> Update
-                    </button>
-                </td>`;
-                userTableBody.appendChild(row);
+function updateUserTable(users) {
+    userTableBody.innerHTML = '';
+    if (users.length === 0) {
+        userTableBody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No registered users found matching your search.</td></tr>`;
+        return;
+    }
+    users.forEach(user => {
+        const row = document.createElement('tr');
+        const escapedName = user.name.replace(/'/g, "\\'"); 
+        
+        row.innerHTML = `
+        <td>${user.uid}</td>
+        <td>${user.name}</td>
+        <td>${user.user_type}</td>
+        <td>${user.dept_institution || ''}</td>
+        <td>${user.course || ''}</td>
+        <td>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm update-btn" data-bs-toggle="modal" data-bs-target="#editModal" 
+                    data-uid="${user.uid}"
+                    data-name="${user.name}"
+                    data-user_type="${user.user_type}"
+                    data-dept_institution="${user.dept_institution || ''}"
+                    data-course="${user.course || ''}">
+                    <i class="fas fa-edit"></i> Update
+                </button>
+                <button class="btn btn-sm delete-btn-custom" onclick="deleteUser('${user.uid}', '${escapedName}')">
+                    <i class="fas fa-trash icon-red"></i> Delete
+                </button>
+            </div>
+        </td>`;
+        userTableBody.appendChild(row);
+    });
+}
+
+        async function deleteUser(uid, userName) {
+    const result = await Swal.fire({
+        title: 'Delete User?',
+        text: `Are you sure you want to delete ${userName}?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (result.isConfirmed) {
+        showLoader();
+        try {
+            const res = await fetch(`/api/registered-users/${uid}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+                    "Accept": "application/json"
+                }
             });
+
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || "Failed to delete user.");
+            }
+
+            await Swal.fire("Deleted!", `${userName} has been successfully deleted.`, "success");
+            fetchUsers(currentPage, searchQuery); // Refresh the table
+
+        } catch (err) {
+            Swal.fire("Error", err.message, "error");
+        } finally {
+            hideLoader();
         }
+    }
+}
 
         function updatePaginationControls(lastPage) {
             previousPageBtn.classList.toggle('disabled', currentPage === 1);
