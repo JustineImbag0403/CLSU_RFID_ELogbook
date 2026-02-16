@@ -420,3 +420,23 @@ body {
 @keyframes bounce {
     0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); }
 }
+
+.delete-btn-custom {
+    background: transparent;
+    border: 1px solid #dee2e6; /* Matches standard light borders */
+    color: #333; /* Dark text to match "Update" button text */
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.delete-btn-custom:hover {
+    background-color: #f8f9fa;
+    border-color: #dc3545;
+}
+
+.icon-red {
+    color: #dc3545; /* Specifically makes the trash icon red */
+    margin-right: 5px;
+}
