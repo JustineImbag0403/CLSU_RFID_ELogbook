@@ -82,9 +82,18 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Purpose</label>
-                    <input type="text" class="form-control" id="in_purpose" name="purpose" required>
+                    <label class="form-label">Purpose of Visit</label>
+                    <select class="form-control" id="purpose_select" onchange="toggleCustomPurpose()" required>
+                        <option value="" disabled selected>Select purpose</option>
+                        </select>
                 </div>
+
+                <div class="mb-3" id="custom_purpose_wrapper" style="display: none;">
+                    <label class="form-label">Please specify purpose</label>
+                    <input type="text" class="form-control" id="custom_purpose" placeholder="Enter your purpose">
+                </div>
+
+                <input type="hidden" id="in_purpose" name="purpose">
 
                 <div class="mb-3">
                     <label class="form-label">Select Facility</label>
@@ -173,6 +182,11 @@
             ],
         };
 
+        const purposeOptions = {
+            "student": ["Lecture Class", "Laboratory Class", "Term Exam", "Capstone Defense", "Capstone Consultation", "Others"],
+            "faculty": ["Lecture Class", "Laboratory Class", "Work", "Meeting", "Seminar", "Others"],
+            "visitor": ["Benchmarking", "Seminar", "Meeting", "Others"]
+        };
         // ==================== AUTO-TIMEOUT FUNCTIONS (Client-Side Only) ====================
         // IMPORTANT: These functions ONLY work if the browser tab is open and active.
         // For true reliability, especially if the page is closed, a server-side cron job is necessary.
@@ -351,30 +365,45 @@
         function selectUserType(type) {
             document.getElementById("user_type").value = type;
             document.getElementById("timeInSection").style.display = "block";
-
-            // UPDATE FORM TITLE
             document.getElementById("timeInTitle").innerText = `Time-In | ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+
+            // --- PURPOSE RESET & POPULATION ---
+            const purposeSelect = document.getElementById("purpose_select");
+            purposeSelect.innerHTML = '<option value="" disabled selected>Select purpose</option>';
+            purposeOptions[type].forEach(opt => {
+                const el = document.createElement("option");
+                el.value = opt;
+                el.textContent = opt;
+                purposeSelect.appendChild(el);
+            });
+            document.getElementById("custom_purpose_wrapper").style.display = "none";
+            document.getElementById("custom_purpose").value = "";
+            // ----------------------------------
 
             const studentFacultyFields = document.getElementById("studentFacultyFields");
             const visitorInstitutionField = document.getElementById("visitorInstitutionField");
             const courseFieldWrapper = document.getElementById("in_course_wrapper");
 
-            // Reset fields visibility
             studentFacultyFields.style.display = "none";
             visitorInstitutionField.style.display = "none";
             courseFieldWrapper.style.display = "none";
 
-            // Clear previous selections/values
             document.getElementById("in_department").value = "";
             document.getElementById("in_course").innerHTML = '<option value="" disabled selected>Select program</option>';
             document.getElementById("in_institution").value = "";
 
-            if (type === "student" || type === "faculty") { // Unified logic for student and faculty
+            if (type === "student" || type === "faculty") {
                 studentFacultyFields.style.display = "block";
                 courseFieldWrapper.style.display = "block";
-            } else { // visitor
+            } else {
                 visitorInstitutionField.style.display = "block";
             }
+        }
+
+        function toggleCustomPurpose() {
+            const select = document.getElementById("purpose_select");
+            const wrapper = document.getElementById("custom_purpose_wrapper");
+            wrapper.style.display = (select.value === "Others") ? "block" : "none";
         }
         // ==================== DEPARTMENT AND COURSE HANDLING ====================
 
@@ -398,10 +427,14 @@
         document.getElementById("timeInForm").addEventListener("submit", async function(e) {
             e.preventDefault();
 
+            const facility = document.getElementById("in_facility").value;
+            const pSelect = document.getElementById("purpose_select").value;
+            const pCustom = document.getElementById("custom_purpose").value.trim();
+            const purpose = (pSelect === "Others") ? pCustom : pSelect;
+
+            document.getElementById("in_purpose").value = purpose;
             const type = document.getElementById("user_type").value;
             const name = document.getElementById("in_name").value.trim();
-            const purpose = document.getElementById("in_purpose").value.trim();
-            const facility = document.getElementById("in_facility").value;
 
             let department = "";
             let course = "";
