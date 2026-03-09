@@ -1,18 +1,17 @@
 <script>
-    
     // Receive logs from PHP (Laravel Blade syntax) - Initial data to prevent empty state before first API fetch
     // This will be overwritten by the first fetchLatestLogs() call.
     let allLogs = @json($logs);
-        // Show/Hide Loader Functions
-        function showLoader() {
-            const overlay = document.getElementById('loading-overlay');
-            overlay.classList.add('visible');
-        }
+    // Show/Hide Loader Functions
+    function showLoader() {
+        const overlay = document.getElementById('loading-overlay');
+        overlay.classList.add('visible');
+    }
 
-        function hideLoader() {
-            const overlay = document.getElementById('loading-overlay');
-            overlay.classList.remove('visible');
-        }
+    function hideLoader() {
+        const overlay = document.getElementById('loading-overlay');
+        overlay.classList.remove('visible');
+    }
     // Global variables
     let filteredLogsCache = [...allLogs];
     let currentPage = 1;
@@ -124,7 +123,7 @@
      */
     function filterLogs() {
         showLoader(); // Show loader at the start of filtering
-        
+
         // Use a slight delay to allow the loader to appear for a better user experience
         setTimeout(() => {
             const facility = document.getElementById('facilityFilter').value;
@@ -438,7 +437,7 @@
      */
     function updateCourseChart(counts) {
         if (courseChart) courseChart.destroy();
-        
+
         // ## START: Top 10 + "Others" logic ##
         const sortedCounts = Object.entries(counts)
             .sort(([, a], [, b]) => b - a); // Sort by value descending
@@ -450,15 +449,15 @@
 
         sortedCounts.forEach((entry, index) => {
             const [fullLabel, value] = entry; // Get the full label
-            
+
             if (index < topN) {
                 // ## START: Acronym Logic ##
                 // Try to find an acronym like (BSIT) at the end of the string
-                const match = fullLabel.match(/\(([^)]+)\)$/); 
+                const match = fullLabel.match(/\(([^)]+)\)$/);
                 // Use the acronym (match[1]) if found, otherwise use the full label
-                const finalLabel = match ? match[1] : fullLabel; 
+                const finalLabel = match ? match[1] : fullLabel;
                 // ## END: Acronym Logic ##
-                
+
                 labels.push(finalLabel); // Push the processed (acronym) label
                 data.push(value);
             } else {
@@ -525,7 +524,7 @@
                     },
                     // ## NEW: Add percentage to tooltip ##
                     tooltip: {
-                         callbacks: {
+                        callbacks: {
                             label: function(context) {
                                 const label = context.label || '';
                                 const value = context.parsed;
@@ -749,7 +748,9 @@
             else if (meridian === 'AM' && hours === 12) hours = 0;
             const dt = new Date(`${dateStr}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`);
             return isNaN(dt.getTime()) ? null : dt;
-        } catch (e) { return null; }
+        } catch (e) {
+            return null;
+        }
     }
 
 
@@ -769,9 +770,9 @@
             alert('No data to download based on current filters and date range!');
             return;
         }
-        
+
         showLoader(); // Show loader before starting the download process
-        
+
         // Wrap the download logic in a setTimeout to allow the loader to render
         setTimeout(() => {
             try {
@@ -995,7 +996,10 @@
 
                     // MOST UTILIZED FACILITIES SECTION
                     {
-                        if (y > pageHeight - 150) { doc.addPage(); y = margin; }
+                        if (y > pageHeight - 150) {
+                            doc.addPage();
+                            y = margin;
+                        }
                         doc.setFont("helvetica", "bold");
                         doc.setFontSize(11);
                         doc.text("Most Utilized Facilities:", margin, y);
@@ -1011,7 +1015,8 @@
 
                             dates.forEach(d => {
                                 const dayLogs = facLogs.filter(l => l.date === d);
-                                let earliestIn = null, latestOut = null;
+                                let earliestIn = null,
+                                    latestOut = null;
 
                                 dayLogs.forEach(l => {
                                     const tin = parseTimeStringPDF(l.time, l.date);
@@ -1033,7 +1038,10 @@
                         doc.setFont("helvetica", "normal");
                         doc.setFontSize(10);
                         rankedFacs.forEach(([facility, mins], index) => {
-                            if (y > pageHeight - 50) { doc.addPage(); y = margin; }
+                            if (y > pageHeight - 50) {
+                                doc.addPage();
+                                y = margin;
+                            }
                             const hrs = Math.floor(mins / 60);
                             const m = Math.round(mins % 60);
                             doc.text(`${index + 1}. ${facility}: ${hrs}h ${m}m total usage`, margin + 15, y);
@@ -1044,7 +1052,10 @@
 
                     // Detailed Daily Utilization Time Summary
                     {
-                        if (y > pageHeight - 100) { doc.addPage(); y = margin; }
+                        if (y > pageHeight - 100) {
+                            doc.addPage();
+                            y = margin;
+                        }
 
                         doc.setFont("helvetica", "bold");
                         doc.setFontSize(12);
@@ -1055,7 +1066,10 @@
                         const uniqueFacilities = [...new Set(filteredLogsCache.map(log => log.facility || 'Unknown'))];
 
                         uniqueFacilities.forEach(facility => {
-                            if (y > pageHeight - 120) { doc.addPage(); y = margin; }
+                            if (y > pageHeight - 120) {
+                                doc.addPage();
+                                y = margin;
+                            }
 
                             doc.setFont("helvetica", "bold");
                             doc.setFontSize(11);
@@ -1069,7 +1083,7 @@
                             doc.text("Date", margin + 10, y);
                             doc.text("Utilized Time", margin + 80, y);
                             doc.text("Unutilized Time", margin + 180, y);
-                            doc.text("Overtime", margin + 260, y); 
+                            doc.text("Overtime", margin + 260, y);
                             doc.text("Limit", margin + 340, y);
                             doc.text("Utilization %", margin + 410, y);
                             y += 5;
@@ -1078,10 +1092,14 @@
 
                             doc.setFont("helvetica", "normal");
                             facilityDates.forEach(date => {
-                                if (y > pageHeight - 30) { doc.addPage(); y = margin; }
+                                if (y > pageHeight - 30) {
+                                    doc.addPage();
+                                    y = margin;
+                                }
 
                                 const dayLogs = facilityLogs.filter(log => log.date === date);
-                                let earliestIn = null, latestOut = null;
+                                let earliestIn = null,
+                                    latestOut = null;
 
                                 dayLogs.forEach(log => {
                                     const timeIn = parseTimeStringPDF(log.time, log.date);
@@ -1091,19 +1109,45 @@
                                 });
 
                                 if (earliestIn && latestOut) {
-                                    let totalMinutesSpan = Math.round((latestOut - earliestIn) / (1000 * 60));
-                                    let utilizedMinutes = Math.min(totalMinutesSpan, dailyAvailableMinutes);
-                                    let overtimeMinutes = Math.max(0, totalMinutesSpan - dailyAvailableMinutes);
+                                    // Define shift boundaries for the specific date
+                                    const shiftStart = new Date(`${date}T07:00:00`);
+                                    const shiftEnd = new Date(`${date}T19:00:00`);
+
+                                    // Calculate Standard Utilized Time (within 7am-7pm)
+                                    const effectiveIn = earliestIn < shiftStart ? shiftStart : earliestIn;
+                                    const effectiveOut = latestOut > shiftEnd ? shiftEnd : latestOut;
+
+                                    let utilizedMinutes = 0;
+                                    if (effectiveOut > effectiveIn) {
+                                        utilizedMinutes = Math.round((effectiveOut - effectiveIn) / (1000 * 60));
+                                    }
+
+                                    // Calculate Overtime (Time spent outside 7am-7pm)
+                                    let overtimeMinutes = 0;
+                                    if (earliestIn < shiftStart) {
+                                        overtimeMinutes += Math.round((shiftStart - earliestIn) / (1000 * 60));
+                                    }
+                                    if (latestOut > shiftEnd) {
+                                        overtimeMinutes += Math.round((latestOut - shiftEnd) / (1000 * 60));
+                                    }
+
                                     let unutilizedMinutes = Math.max(0, dailyAvailableMinutes - utilizedMinutes);
                                     let utilizationPercent = ((utilizedMinutes / dailyAvailableMinutes) * 100).toFixed(1);
-                                    const formatTime = (m) => `${Math.floor(m / 60)}h ${Math.round(m % 60)}m`;
+
+                                    const formatTime = (m) => {
+                                        const hrs = Math.floor(m / 60);
+                                        const mins = Math.round(m % 60);
+                                        return `${hrs}h ${mins}m`;
+                                    };
 
                                     doc.text(date, margin + 10, y);
                                     doc.text(formatTime(utilizedMinutes), margin + 80, y);
                                     doc.text(formatTime(unutilizedMinutes), margin + 180, y);
+
                                     if (overtimeMinutes > 0) doc.setFont("helvetica", "bold");
                                     doc.text(formatTime(overtimeMinutes), margin + 260, y);
                                     doc.setFont("helvetica", "normal");
+
                                     doc.text("12h 0m", margin + 340, y);
                                     doc.text(`${utilizationPercent}%`, margin + 410, y);
                                     y += 12;
@@ -1114,22 +1158,44 @@
                     }
 
                     // Main Logs Table
-                    const headers = [['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility']];
+                    const headers = [
+                        ['#', 'UID', 'Name', 'Course', 'Department', 'Time In', 'Time Out', 'Date', 'Purpose', 'Facility']
+                    ];
                     const tableData = filteredLogsCache.map((log, i) => [
                         i + 1, log.uid || '-', log.username || '-', log.course || '-', log.department || '-',
                         log.time || '-', log.time_out || '-', log.date || '-', log.purpose || '-', log.facility || '-'
                     ]);
 
                     doc.autoTable({
-                        head: headers, body: tableData, startY: y,
-                        margin: { top: margin, left: margin, right: margin, bottom: margin },
-                        styles: { fontSize: 9, cellPadding: 4, overflow: 'linebreak', valign: 'middle' },
-                        headStyles: { fillColor: [0, 90, 0], textColor: 255, fontStyle: 'bold' },
-                        alternateRowStyles: { fillColor: [240, 240, 240] },
+                        head: headers,
+                        body: tableData,
+                        startY: y,
+                        margin: {
+                            top: margin,
+                            left: margin,
+                            right: margin,
+                            bottom: margin
+                        },
+                        styles: {
+                            fontSize: 9,
+                            cellPadding: 4,
+                            overflow: 'linebreak',
+                            valign: 'middle'
+                        },
+                        headStyles: {
+                            fillColor: [0, 90, 0],
+                            textColor: 255,
+                            fontStyle: 'bold'
+                        },
+                        alternateRowStyles: {
+                            fillColor: [240, 240, 240]
+                        },
                         didDrawPage: (data) => {
                             let str = "Page " + doc.internal.getNumberOfPages();
                             doc.setFontSize(9);
-                            doc.text(str, pageWidth - margin, pageHeight - 10, { align: 'right' });
+                            doc.text(str, pageWidth - margin, pageHeight - 10, {
+                                align: 'right'
+                            });
                         }
                     });
 
@@ -1147,7 +1213,9 @@
                             return str.includes(',') || str.includes('\n') || str.includes('"') ? `"${str.replace(/"/g, '""')}"` : str;
                         }).join(',') + '\n';
                     });
-                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const blob = new Blob([csvContent], {
+                        type: 'text/csv;charset=utf-8;'
+                    });
                     const link = document.createElement('a');
                     const url = URL.createObjectURL(blob);
                     link.setAttribute('href', url);
@@ -1167,7 +1235,9 @@
     document.addEventListener('DOMContentLoaded', () => {
         populateDepartmentDatalist();
         populateCourseFilter();
-        fetchLatestLogs().then(() => { setInterval(fetchLatestLogs, POLLING_INTERVAL_LOGS); });
+        fetchLatestLogs().then(() => {
+            setInterval(fetchLatestLogs, POLLING_INTERVAL_LOGS);
+        });
 
         document.getElementById('searchInput').addEventListener('input', filterLogs);
         document.getElementById('applyFiltersBtn').addEventListener('click', filterLogs);
@@ -1181,7 +1251,10 @@
             const searchBar = document.getElementById('searchInput');
             searchBar.classList.toggle('show');
             if (searchBar.classList.contains('show')) searchBar.focus();
-            else { searchBar.value = ''; filterLogs(); }
+            else {
+                searchBar.value = '';
+                filterLogs();
+            }
         });
 
         document.getElementById('sidebarToggleBtn').addEventListener('click', () => {
